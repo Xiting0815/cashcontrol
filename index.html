@@ -658,6 +658,28 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     font-weight: 600;
 }
 
+/* Anstehende Einkaufstermine mit Haken. Jede Zeile ist der Treffer. */
+.termin {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-s);
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--text-2);
+}
+.termin:hover { background-color: var(--flaeche-hoch); }
+.termin input {
+    width: 1.25rem; height: 1.25rem; min-height: 0; flex: none;
+    accent-color: var(--gruen); margin: 0; padding: 0;
+}
+.termin__datum { flex: 1 1 auto; }
+.termin__wert { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); }
+.termin--fremd .termin__datum { opacity: 0.55; }
+.termin--fremd .termin__wert { font-weight: 400; font-size: 0.8125rem; color: var(--text-4); }
+
 /* Schalter mit Beschriftung. Die ganze Zeile ist der Treffer, nicht nur
    das kleine Kaestchen. */
 .schalter {
@@ -1412,10 +1434,6 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                         <input type="text" id="einkaufBetrag" inputmode="decimal" placeholder="140,00" oninput="updateEinkaufVorschau()">
                     </div>
                     <div>
-                        <label for="einkaufAnzahl" class="block-d text-xs font-medium text-slate-400 mb-1">Wie viele davon zahlst du pro Zeitraum?</label>
-                        <input type="number" id="einkaufAnzahl" min="1" max="10" step="1" placeholder="3" oninput="updateEinkaufVorschau()">
-                    </div>
-                    <div>
                         <label for="einkaufTag" class="block-d text-xs font-medium text-slate-400 mb-1">Wochentag</label>
                         <select id="einkaufTag" onchange="updateEinkaufVorschau()">
                             <option value="1">Montag</option>
@@ -1432,6 +1450,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                         <input type="date" id="einkaufBis" onchange="updateEinkaufVorschau()">
                     </div>
                 </div>
+                <div id="einkaufTermine"></div>
                 <p id="einkaufVorschau" class="text-xs text-slate-400 leading-relaxed"></p>
                 <p class="text-xs text-slate-500 leading-relaxed">Es wird nichts automatisch gebucht. Der Richtwert legt nur Geld zurück – nach dem Einkauf trägst du ein, was du wirklich bezahlt hast.</p>
                 <div class="flex gap-2 pt-2">
@@ -1567,6 +1586,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 if (zeigeLadeFehler()) return;
                 migrateLegacyStorage();
                 migrateState();
+                raeumeEinkaufsausnahmen();
                 populateMonthSelect();
                 renderCategoryChips();
                 renderUI();
@@ -2745,16 +2765,16 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             const betrag = Number(e.betrag) || 0;
             const wochentag = Number(e.wochentag);
             if (!(betrag > 0) || !(wochentag >= 0 && wochentag <= 6)) return null;
-            // Wie oft im Zahlungszeitraum faellt der Einkauf auf einen selbst?
-            // Nicht jeder Einkaufstag ist einer: eine Woche im Monat zahlt
-            // jemand anderes. Ohne diese Zahl haelt die App in einem Monat mit
-            // vier Samstagen 560 EUR zurueck, wo 420 richtig waeren.
-            const anzahl = Number(e.anzahl);
             return {
                 betrag,
                 wochentag,
                 bis: e.bis || null,
-                anzahl: (anzahl >= 1 && anzahl <= 10) ? Math.floor(anzahl) : 99
+                // Einzelne Termine, die jemand anderes zahlt. Vorher stand hier
+                // eine Anzahl ("die ersten 3 des Zeitraums"). Die Annahme war
+                // nicht nachpruefbar und lag daneben, sobald die fremde Woche
+                // nicht die letzte war. Konkrete Termine kann man ansehen und
+                // korrigieren.
+                ausgenommen: Array.isArray(e.ausgenommen) ? e.ausgenommen : []
             };
         }
 
@@ -2771,48 +2791,34 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             return true;
         }
 
-        // Einkaufstage von 'von' (einschliesslich) bis 'bis' (ausschliesslich).
-        function zaehleEinkaufstage(von, bis) {
-            if (!getEinkauf()) return 0;
-            const d = new Date(von.getFullYear(), von.getMonth(), von.getDate());
-            const grenze = new Date(bis.getFullYear(), bis.getMonth(), bis.getDate());
-            let n = 0, schutz = 0;
-            while (d.getTime() < grenze.getTime() && schutz++ < 400) {
-                if (istEinkaufstag(d)) n++;
-                d.setDate(d.getDate() + 1);
-            }
-            return n;
-        }
-
-        // Ist dieser Einkaufstag einer, den ICH zahle? Es sind die ersten
-        // 'anzahl' Einkaufstage des Zahlungszeitraums; der Rest faellt auf
-        // jemand anderen. Diese eine Frage beantwortet alles Weitere - so
-        // rechnen Rueckhalt, Tagesfreigabe und Wochentopf garantiert gleich.
+        // Ist dieser Einkaufstag einer, den ICH zahle?
         function istMeinEinkaufstag(datum) {
             const e = getEinkauf();
             if (!e || !istEinkaufstag(datum)) return false;
-            const d = datum || new Date();
-            const start = getPeriodStart();
-            if (d.getTime() < start.getTime()) return false;
-            return zaehleEinkaufstage(start, d) < e.anzahl;
+            return e.ausgenommen.indexOf(toLocalDateKey(datum || new Date())) === -1;
         }
 
-        // Meine Einkaufstage von 'von' (einschliesslich) bis 'bis' (ausschliesslich).
-        function zaehleMeineEinkaufstage(von, bis) {
-            if (!getEinkauf()) return 0;
-            const d = new Date(von.getFullYear(), von.getMonth(), von.getDate());
-            const grenze = new Date(bis.getFullYear(), bis.getMonth(), bis.getDate());
-            let n = 0, schutz = 0;
+        // Alle Einkaufstage von heute bis zum Zahltag, mit der Angabe, wer
+        // zahlt. Grundlage fuer die Uebersicht und fuer die Haken.
+        function kommendeEinkaufstage() {
+            const e = getEinkauf();
+            if (!e) return [];
+            const heute = new Date();
+            const d = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate());
+            const grenze = getHorizonDate();
+            const raus = [];
+            let schutz = 0;
             while (d.getTime() < grenze.getTime() && schutz++ < 400) {
-                if (istMeinEinkaufstag(d)) n++;
+                if (istEinkaufstag(d)) {
+                    raus.push({ schluessel: toLocalDateKey(d), datum: new Date(d), meiner: istMeinEinkaufstag(d) });
+                }
                 d.setDate(d.getDate() + 1);
             }
-            return n;
+            return raus;
         }
 
         function offeneEinkaeufe() {
-            if (!getEinkauf()) return 0;
-            return zaehleMeineEinkaufstage(new Date(), getHorizonDate());
+            return kommendeEinkaufstage().filter(t => t.meiner).length;
         }
 
         // Was bis zum Zahltag noch fuer Einkaeufe gebraucht wird. Der Betrag
@@ -2821,6 +2827,32 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             const e = getEinkauf();
             if (!e) return 0;
             return offeneEinkaeufe() * e.betrag;
+        }
+
+        // Einen Termin ab- oder wieder anwaehlen.
+        function toggleEinkaufstag(schluessel) {
+            const e = appState.settings && appState.settings.einkauf;
+            if (!e) return;
+            if (!Array.isArray(e.ausgenommen)) e.ausgenommen = [];
+            const i = e.ausgenommen.indexOf(schluessel);
+            if (i === -1) e.ausgenommen.push(schluessel); else e.ausgenommen.splice(i, 1);
+            saveToStorage();
+            renderUI();
+            if (document.getElementById('einkaufModal').classList.contains('modal--open')) {
+                zeichneEinkaufstermine();
+                updateEinkaufVorschau();
+            }
+        }
+
+        // Vergangene Ausnahmen wegraeumen, sonst waechst die Liste ewig und
+        // ein Termin im naechsten Jahr erbt versehentlich einen alten Haken.
+        function raeumeEinkaufsausnahmen() {
+            const e = appState.settings && appState.settings.einkauf;
+            if (!e || !Array.isArray(e.ausgenommen) || !e.ausgenommen.length) return;
+            const grenze = toLocalDateKey(getPeriodStart());
+            const vorher = e.ausgenommen.length;
+            e.ausgenommen = e.ausgenommen.filter(k => k >= grenze);
+            if (e.ausgenommen.length !== vorher) saveToStorage();
         }
 
         // Vom Nutzer gesetzter Betrag, der bis zum Zahltag liegen bleiben
@@ -4651,7 +4683,18 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             const morgen = new Date();
             morgen.setDate(morgen.getDate() + 1);
             const e = getEinkauf();
-            const einkaeufe = e ? zaehleMeineEinkaufstage(start, morgen) * e.betrag : 0;
+            // Nur meine Einkaufstage im Fenster. Das Fenster schaut zurueck,
+            // kommendeEinkaufstage() nach vorn - deshalb hier direkt zaehlen.
+            let imFenster = 0;
+            if (e) {
+                const d = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+                let schutz = 0;
+                while (d.getTime() < morgen.getTime() && schutz++ < 400) {
+                    if (istMeinEinkaufstag(d)) imFenster++;
+                    d.setDate(d.getDate() + 1);
+                }
+            }
+            const einkaeufe = e ? imFenster * e.betrag : 0;
             return getAlltagssatz() * tage + einkaeufe;
         }
 
@@ -4830,8 +4873,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 
             const ek = getEinkauf();
             const einkaufHinweis = ek
-                ? `${formatEuro(ek.betrag)} · ${ek.anzahl < 99 ? ek.anzahl + '× pro Zeitraum' : 'jeden'} ${WOCHENTAGE[ek.wochentag]}`
-                    + (ek.bis ? ` bis ${new Date(ek.bis + 'T12:00:00').toLocaleDateString('de-DE')}` : '')
+                ? `${formatEuro(ek.betrag)} · ${WOCHENTAGE[ek.wochentag]}s · noch ${offeneEinkaeufe()} bis zum Zahltag`
                 : 'ausgeschaltet';
 
             let html = '';
@@ -4889,11 +4931,47 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             const betrag = Number(e.betrag) || 0;
             document.getElementById('einkaufBetrag').value = betrag > 0 ? betrag.toFixed(2).replace('.', ',') : '';
             document.getElementById('einkaufTag').value = String(e.wochentag !== undefined ? e.wochentag : 6);
-            const anz = Number(e.anzahl);
-            document.getElementById('einkaufAnzahl').value = (anz >= 1 && anz <= 10) ? String(Math.floor(anz)) : '';
+            zeichneEinkaufstermine();
             document.getElementById('einkaufBis').value = e.bis || '';
             updateEinkaufVorschau();
             openModal('einkaufModal');
+        }
+
+        // Zeigt, was der Einkauf dem Alltag kostet - sonst traegt man einen
+        // Betrag ein und wundert sich, warum das Tagesbudget einbricht.
+        // Die anstehenden Termine mit Haken. Hier entscheidet er pro Woche,
+        // wer zahlt - die frueher geratene Anzahl konnte er weder sehen noch
+        // korrigieren.
+        function zeichneEinkaufstermine() {
+            const ziel = document.getElementById('einkaufTermine');
+            if (!ziel) return;
+            const an = document.getElementById('einkaufAktiv').checked;
+            const betrag = parseAmountAllowZero(document.getElementById('einkaufBetrag').value.trim());
+            const tag = Number(document.getElementById('einkaufTag').value);
+            const bis = document.getElementById('einkaufBis').value || null;
+
+            if (!an || Number.isNaN(betrag) || betrag <= 0) { ziel.innerHTML = ''; return; }
+
+            // Mit den gerade eingetippten Werten rechnen, nicht mit dem
+            // gespeicherten Stand - sonst zeigt die Liste etwas anderes als
+            // die Vorschau darunter.
+            const vorher = appState.settings.einkauf;
+            const ausgenommen = (vorher && Array.isArray(vorher.ausgenommen)) ? vorher.ausgenommen : [];
+            appState.settings.einkauf = { aktiv: true, betrag, wochentag: tag, bis, ausgenommen };
+            let termine = [];
+            try { termine = kommendeEinkaufstage(); } finally { appState.settings.einkauf = vorher; }
+
+            if (!termine.length) { ziel.innerHTML = '<p class="text-xs text-slate-400">Bis zum Zahltag steht kein Einkauf mehr an.</p>'; return; }
+
+            ziel.innerHTML = '<p class="marke" style="margin-bottom:0.375rem;">Anstehende Einkäufe</p>'
+                + termine.map(t => {
+                    const datum = t.datum.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+                    return `<label class="termin${t.meiner ? '' : ' termin--fremd'}">
+                        <input type="checkbox" ${t.meiner ? 'checked' : ''} onchange="toggleEinkaufstag('${escapeAttr(t.schluessel)}')">
+                        <span class="termin__datum">${escapeHtml(datum)}</span>
+                        <span class="termin__wert">${t.meiner ? formatEuro(betrag) : 'zahlt jemand anderes'}</span>
+                    </label>`;
+                }).join('');
         }
 
         // Zeigt, was der Einkauf dem Alltag kostet - sonst traegt man einen
@@ -4902,6 +4980,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             const an = document.getElementById('einkaufAktiv').checked;
             document.getElementById('einkaufFelder').dataset.aus = an ? 'nein' : 'ja';
             const el = document.getElementById('einkaufVorschau');
+            zeichneEinkaufstermine();
             if (!an) { el.innerText = 'Ausgeschaltet – es wird nichts für Einkäufe zurückgelegt.'; el.style.color = ''; return; }
 
             const betrag = parseAmountAllowZero(document.getElementById('einkaufBetrag').value.trim());
@@ -4910,38 +4989,26 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             }
             const tag = Number(document.getElementById('einkaufTag').value);
             const bis = document.getElementById('einkaufBis').value || null;
-            const rohAnzahl = Number(document.getElementById('einkaufAnzahl').value);
-            const anzProZeitraum = (rohAnzahl >= 1 && rohAnzahl <= 10) ? Math.floor(rohAnzahl) : 99;
 
-            // Probeweise rechnen, ohne den gespeicherten Stand anzufassen
             const vorher = appState.settings.einkauf;
-            appState.settings.einkauf = { aktiv: true, betrag, wochentag: tag, bis, anzahl: anzProZeitraum };
-            let offen = 0, rueckhalt = 0, alltag = 0, imZeitraum = 0;
+            const ausgenommen = (vorher && Array.isArray(vorher.ausgenommen)) ? vorher.ausgenommen : [];
+            appState.settings.einkauf = { aktiv: true, betrag, wochentag: tag, bis, ausgenommen };
+            let offen = 0, rueckhalt = 0, alltag = 0;
             try {
                 offen = offeneEinkaeufe();
                 rueckhalt = getEinkaufRueckhalt();
                 alltag = getAlltagssatz();
-                imZeitraum = zaehleEinkaufstage(getPeriodStart(), getHorizonDate());
             } finally {
                 appState.settings.einkauf = vorher;
             }
 
             el.style.color = '';
             if (offen === 0) {
-                el.innerText = imZeitraum === 0
-                    ? `Bis zum Zahltag fällt kein ${WOCHENTAGE[tag]} mehr in den Zeitraum.`
-                    : `In diesem Zeitraum stehen keine Einkäufe mehr an, die du zahlst.`;
+                el.innerText = 'Bis zum Zahltag zahlst du keinen Einkauf mehr – es wird nichts zurückgelegt.';
                 return;
             }
-            // Die Aufteilung nur nennen, wenn sie ueberhaupt eine ist. Sonst
-            // stand da "4 im Zeitraum, davon zahlst du 4" neben "Noch 3" -
-            // stimmig, aber zum Stolpern.
-            const teilung = anzProZeitraum < imZeitraum
-                ? ` Du zahlst ${anzProZeitraum} von ${imZeitraum} ${WOCHENTAGE[tag]}en im Zeitraum.`
-                : '';
-            el.innerText = `Noch ${offen} ${offen === 1 ? 'Einkauf' : 'Einkäufe'} bis zum Zahltag.`
-                + teilung
-                + ` ${formatEuro(rueckhalt)} zurückgelegt, für alles andere bleiben ${formatEuro(alltag)} pro Tag.`;
+            el.innerText = `${offen} × ${formatEuro(betrag)} = ${formatEuro(rueckhalt)} zurückgelegt. `
+                + `Für alles andere bleiben ${formatEuro(alltag)} pro Tag.`;
         }
 
         function saveEinkauf(event) {
@@ -4966,14 +5033,14 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 return;
             }
             const bis = document.getElementById('einkaufBis').value || null;
-            const rohAnzahl = Number(document.getElementById('einkaufAnzahl').value);
+            const alt = appState.settings.einkauf || {};
             appState.settings.einkauf = {
                 aktiv: true,
                 betrag,
                 wochentag: Number(document.getElementById('einkaufTag').value),
                 bis,
-                // Ohne Angabe: jeder Einkaufstag gehoert mir.
-                anzahl: (rohAnzahl >= 1 && rohAnzahl <= 10) ? Math.floor(rohAnzahl) : 99
+                // Abgewaehlte Termine ueberleben das Speichern.
+                ausgenommen: Array.isArray(alt.ausgenommen) ? alt.ausgenommen : []
             };
             const gespeichert = saveToStorage();
             renderUI();
