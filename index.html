@@ -651,12 +651,35 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 
 /* Der Rechenweg steht eingeklappt: er wird nur gebraucht, wenn jemand
    die Zahl nachrechnet, und soll sonst nicht im Weg stehen. */
+/* Am Einkaufstag die eigentliche Handlung, nicht nur ein Hinweis. Vorher
+   stand hier ein Satz - wer buchen wollte, musste selbst darauf kommen,
+   den allgemeinen Knopf zu nehmen und den Betrag von Hand zu tippen. */
 .einkaufstag {
-    margin-top: 0.75rem;
-    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    margin-top: 0.875rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: var(--radius-s);
+    background-color: rgba(4, 120, 87, 0.15);
+    border: 1px solid rgba(52, 211, 153, 0.3);
     color: var(--gruen);
+    font-size: 0.9375rem;
     font-weight: 600;
+    min-height: 2.75rem;
+    text-align: left;
+    transition: background-color 0.15s;
 }
+.einkaufstag:hover { background-color: rgba(4, 120, 87, 0.25); }
+.einkaufstag::after {
+    content: "›";
+    font-size: 1.125rem;
+    opacity: 0.7;
+    order: 3;
+}
+.einkaufstag__wert { font-variant-numeric: tabular-nums; }
 
 /* Anstehende Einkaufstermine mit Haken. Jede Zeile ist der Treffer. */
 .termin {
@@ -1094,7 +1117,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 
                 <!-- Nur am Einkaufstag. Ohne diese Zeile wirkt das
                      sprunghaft hoehere Tagesbudget wie ein Rechenfehler. -->
-                <p id="einkaufHeute" class="einkaufstag hidden"></p>
+                <button type="button" id="einkaufHeute" class="einkaufstag hidden" onclick="oeffneEinkauf()"></button>
 
                 <!-- Nur sichtbar, wenn es etwas zu sagen gibt. Im Normalfall
                      stand hier ein Satz, der die grosse Zahl darueber
@@ -3458,15 +3481,33 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 
         // --- Buchungs-Sheet ---
         let betragRoh = '';
+        let betragVorbelegt = false;
 
-        function oeffneBuchen() {
-            betragRoh = '';
+        function oeffneBuchen(vorgabe) {
+            const v = vorgabe || {};
+            // Vorbelegter Betrag: die erste Ziffer ersetzt ihn, statt sich
+            // anzuhaengen (aus 140 wuerde sonst 1405). So bleibt die Summe
+            // frei, ohne dass man erst dreimal loeschen muss.
+            betragRoh = v.betrag > 0 ? String(v.betrag.toFixed(2)).replace('.', ',').replace(',00', '') : '';
+            betragVorbelegt = betragRoh !== '';
             zeichneBetrag();
             const notiz = document.getElementById('expenseNote');
-            if (notiz) notiz.value = '';
+            if (notiz) notiz.value = v.notiz || '';
+            if (v.kategorie && CATEGORIES.some(c => c.id === v.kategorie)) selectedCategory = v.kategorie;
             renderCategoryChips();
             const sheet = document.getElementById('buchenSheet');
             if (sheet) sheet.classList.add('sheet--offen');
+        }
+
+        // Der Wocheneinkauf mit einem Tippen: Betrag und Kategorie stehen
+        // schon da, der Betrag laesst sich sofort ueberschreiben.
+        function oeffneEinkauf() {
+            const e = getEinkauf();
+            oeffneBuchen({
+                betrag: e ? e.betrag : 0,
+                kategorie: 'Haushalt/Essen',
+                notiz: 'Wocheneinkauf'
+            });
         }
 
         function schliesseBuchen() {
@@ -3475,6 +3516,12 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
         }
 
         function ziffer(taste) {
+            if (betragVorbelegt) {
+                // Die Vorbelegung gilt als Vorschlag, nicht als Anfang einer
+                // Zahl: tippt er los, faengt der Betrag von vorn an.
+                betragVorbelegt = false;
+                if (taste !== 'weg') betragRoh = '';
+            }
             if (taste === 'weg') {
                 betragRoh = betragRoh.slice(0, -1);
             } else if (taste === ',') {
@@ -3593,6 +3640,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             // Ziffernblock leeren und Sheet schliessen – sonst steht der alte
             // Betrag beim naechsten Oeffnen noch gross da.
             betragRoh = '';
+            betragVorbelegt = false;
             zeichneBetrag();
             schliesseBuchen();
             bucheMitRuecknahme(tx, 'Ausgabe gebucht: ' + formatEuro(amount));
@@ -3894,7 +3942,8 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             if (ekZeile) {
                 if (ekHeute && istMeinEinkaufstag()) {
                     ekZeile.classList.remove('hidden');
-                    ekZeile.innerText = `Einkaufstag: ${formatEuro(ekHeute.betrag)} davon sind für den Wocheneinkauf.`;
+                    ekZeile.innerHTML = `<span>Wocheneinkauf eintragen</span>`
+                        + `<span class="einkaufstag__wert">${formatEuro(ekHeute.betrag)}</span>`;
                 } else {
                     ekZeile.classList.add('hidden');
                 }
