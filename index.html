@@ -2620,12 +2620,6 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             return `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         }
 
-        function getDaysInCurrentMonth() {
-            const now = new Date();
-            return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-        }
-
-
         // ---------- Horizon Functions ----------
         function getHorizonDate() {
             const now = new Date();
@@ -2903,14 +2897,6 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             const e = getEinkauf();
             const heuteDran = e && istMeinEinkaufstag();
             return getAlltagssatz() + (heuteDran ? e.betrag : 0);
-        }
-
-        // Was das Sparziel pro Tag kostet - die Zahl, die der Nutzer beim
-        // Eintragen wissen will.
-        function getSparenProTag() {
-            const ziel = getSparziel();
-            if (!(ziel > 0)) return 0;
-            return ziel / Math.max(1, getDaysUntilHorizon());
         }
 
 
@@ -4428,7 +4414,12 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 
             const flug = getTrajectory();
             const restHeute = limit - spent;
-            const tagessatzDanach = Math.max(0, appState.totalCash - getReservedRemaining() - getSparziel() - getEinkaufRueckhalt()) / Math.max(1, getDaysUntilHorizon());
+            // Der heutige Tag ist in diesem Zweig schon verbraucht, also auf die
+            // Tage AB MORGEN verteilen - genau wie renderTempoGrundlage() im
+            // Monat-Tab. Mit getDaysUntilHorizon() nannte die Statusmeldung hier
+            // 27,50 EUR, der Rechenweg dort aber 28,95 EUR fuer dieselbe Frage.
+            const tageAbMorgen = Math.max(1, getDaysUntilHorizon() - 1);
+            const tagessatzDanach = Math.max(0, appState.totalCash - getReservedRemaining() - getSparziel() - getEinkaufRueckhalt()) / tageAbMorgen;
 
             // Die Flugbahn schlägt den Tagesstand: Wer heute nichts ausgegeben hat, aber
             // erkennbar nicht bis zum Zahltag kommt, darf keine grüne Karte sehen.
@@ -4442,7 +4433,9 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             if (spent > limit && limit > 0) {
                 const drueber = spent - limit;
                 setStatus('warn', 'Über dem Tagessatz',
-                    `${formatEuro(drueber)} über dem Tagessatz. Bis zum Geld bleiben dann ${formatEuro(tagessatzDanach)} pro Tag.`);
+                    getDaysUntilHorizon() <= 1
+                        ? `${formatEuro(drueber)} über dem Tagessatz – morgen kommt Geld.`
+                        : `${formatEuro(drueber)} über dem Tagessatz. Bleiben ${formatEuro(tagessatzDanach)} pro Tag für die ${tageAbMorgen} Tage ab morgen.`);
                 return;
             }
             if (flug.status === 'knapp') {
@@ -5131,13 +5124,21 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             }
             const tage = Math.max(1, getDaysUntilHorizon());
             const frei = appState.totalCash + getTodaySpent() - getReservedRemaining();
-            if (betrag >= frei) {
-                el.innerText = `Das ist dein gesamtes verfügbares Geld (${formatEuro(Math.max(0, frei))}). Dann bliebe nichts zum Ausgeben.`;
+            // Der Einkaufsrueckhalt muss hier mit abgezogen werden, weil
+            // getAlltagssatz() ihn ebenfalls abzieht. Ohne ihn versprach der
+            // Dialog 33,33 EUR pro Tag und die App zeigte danach 12,59 EUR.
+            const rueckhalt = getEinkaufRueckhalt();
+            const verteilbar = Math.max(0, frei - rueckhalt);
+            if (betrag >= verteilbar) {
+                el.innerText = rueckhalt > 0
+                    ? `Dann bliebe nichts für den Alltag: neben ${formatEuro(rueckhalt)} für den Wocheneinkauf sind nur ${formatEuro(verteilbar)} frei.`
+                    : `Das ist dein gesamtes verfügbares Geld (${formatEuro(verteilbar)}). Dann bliebe nichts zum Ausgeben.`;
                 el.style.color = 'var(--gelb)';
                 return;
             }
-            const neuerSatz = Math.max(0, frei - betrag) / tage;
-            el.innerText = `Senkt deinen Tagessatz um ${formatEuro(betrag / tage)} auf ${formatEuro(neuerSatz)} für die ${tage} Tage bis zum Geld.`;
+            const neuerSatz = (verteilbar - betrag) / tage;
+            el.innerText = `Senkt deinen Tagessatz um ${formatEuro(betrag / tage)} auf ${formatEuro(neuerSatz)} für die ${tage} Tage bis zum Geld.`
+                + (rueckhalt > 0 ? ` ${formatEuro(rueckhalt)} liegen davor schon für den Wocheneinkauf zurück.` : '');
         }
 
         function saveSparziel(event) {
