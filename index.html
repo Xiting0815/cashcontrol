@@ -559,17 +559,80 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 
 .settings-sheet-item {
     display: block;
+    position: relative;
     width: 100%;
     text-align: left;
-    padding: 0.875rem 0.75rem;
+    padding: 0.875rem 2.25rem 0.875rem 0.75rem;
     border-radius: var(--radius-s);
     color: var(--text-2);
     font-size: 0.9375rem;
     min-height: 2.75rem;
 }
+/* Tipp-Andeutung. Ohne sie lasen sich alle zehn Zeilen wie Beschriftungen -
+   am staerksten die ohne Unterzeile ("Kategorie-Budgets"), die dadurch wie
+   eine Ueberschrift wirkte statt wie ein Knopf. */
+.settings-sheet-item::after {
+    content: '';
+    position: absolute;
+    right: 0.875rem;
+    top: 50%;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-top: -0.3rem;
+    border-right: 2px solid var(--text-4);
+    border-bottom: 2px solid var(--text-4);
+    transform: rotate(-45deg);
+}
 .settings-sheet-item:hover { background-color: var(--flaeche-hoch); }
 .settings-sheet-item.danger { color: var(--rot); }
+.settings-sheet-item.danger::after { border-color: var(--rot); }
 .settings-sheet-item.danger:hover { background-color: rgba(239, 68, 68, 0.1); }
+
+/* Heutige Buchungen auf der Startseite. */
+.heute-liste__kopf {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0 0.5rem;
+    text-align: left;
+}
+.heute-liste__summe {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+}
+.heute-liste { display: flex; flex-direction: column; }
+.heute-zeile {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.4375rem 0;
+}
+.heute-zeile + .heute-zeile { border-top: 1px solid var(--linie-zart); }
+.heute-zeile__glyphe { font-size: 1.0625rem; line-height: 1; flex: none; }
+.heute-zeile__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.heute-zeile__betrag {
+    flex: none;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.heute-zeile__betrag--aus { color: var(--text); }
+.heute-zeile__betrag--ein { color: var(--gruen); }
+.heute-zeile__betrag--neutral { color: var(--text-3); }
+.heute-liste__leer { font-size: 0.8125rem; color: var(--text-4); padding: 0.125rem 0 0.375rem; }
 
 .deleteBtn, .reservationDoneBtn, .reservationDeleteBtn {
     min-width: 2.75rem;
@@ -900,11 +963,14 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     bottom: calc(var(--tableiste) + 1rem + env(safe-area-inset-bottom));
     left: 50%;
     transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     background-color: var(--flaeche-hoch);
     border: 1px solid var(--linie);
     color: var(--text);
     font-size: 0.875rem;
-    padding: 0.625rem 1rem;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
     border-radius: var(--radius-s);
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
     opacity: 0;
@@ -913,7 +979,24 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     z-index: 70;
     max-width: calc(100vw - 2rem);
 }
-.toast.opacity-100 { opacity: 1; }
+/* Nur die sichtbare Meldung nimmt Beruehrungen an - sonst faengt ein
+   unsichtbarer Toast die Tipps ab, die der Oberflaeche darunter gelten. */
+.toast.opacity-100 { opacity: 1; pointer-events: auto; }
+.toast__text { padding: 0.375rem 0; }
+.toast__aktion {
+    flex-shrink: 0;
+    background: none;
+    border: 0;
+    color: var(--gruen);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: var(--radius-s);
+    cursor: pointer;
+}
+.toast__aktion:hover { background-color: rgba(52, 211, 153, 0.12); }
 
 /* ========================================================================
    10. Hilfsklassen – decken ab, was Markup und JS erzeugen
@@ -1054,7 +1137,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 
 /* Fließtext stand durchgehend auf 12 px. ID-Selektoren, damit sie die
    Hilfsklassen im Markup sicher überstimmen. */
-#statusMessage, #runwayDisplay, #periodBannerText, #backupBannerText {
+#statusMessage, #periodBannerText, #backupBannerText {
     font-size: 0.9375rem;
     line-height: 1.5;
     color: var(--text-3);
@@ -1147,6 +1230,20 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                     </div>
                 </dl>
             </section>
+
+            <!-- Beantwortet ohne Tabwechsel die Frage, wegen der sonst
+                 nachgerechnet wird: Habe ich heute alles eingetragen?
+                 Fuellt zugleich die Flaeche, die auf grossen Geraeten leer
+                 blieb (iPhone 14: 26 %, Pro Max: 33 %). Tippen fuehrt in den
+                 Verlauf, wo sich eine Buchung korrigieren laesst. -->
+            <section id="heuteGebucht" class="karte karte--still">
+                <button type="button" class="heute-liste__kopf" onclick="zeigeSchirm('Verlauf')"
+                        aria-label="Heutige Buchungen – zum Verlauf">
+                    <span class="marke">Heute gebucht</span>
+                    <span class="heute-liste__summe" id="heuteGebuchtSumme"></span>
+                </button>
+                <div id="heuteGebuchtListe" class="heute-liste"></div>
+            </section>
         </section>
 
         <!-- ============================ MONAT ============================ -->
@@ -1192,7 +1289,6 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                     <p class="tempo__grundlage" id="tempoGrundlage"></p>
                 </details>
 
-                <div id="runwayDisplay" class="mt-3">Noch keine Ausgaben erfasst</div>
             </section>
 
             <div id="lobBand" class="lobband hidden" role="status">
@@ -1222,21 +1318,10 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                     <span class="text-xs font-semibold text-slate-300 tabular-nums" id="reservedSumDisplay">0,00 €</span>
                 </div>
 
-                <form id="reservationForm" onsubmit="handleAddReservation(event)" class="space-y-3 mb-4 pb-4" style="border-bottom:1px solid var(--linie-zart);">
-                    <input type="text" id="reservationLabel" placeholder="z. B. Tabak, Arzt …" aria-label="Bezeichnung der geplanten Ausgabe">
-                    <div class="flex gap-2">
-                        <input type="text" id="reservationAmount" inputmode="decimal" placeholder="10,00" class="flex-1" aria-label="Betrag der geplanten Ausgabe">
-                        <select id="reservationCategory" class="flex-1" aria-label="Kategorie der geplanten Ausgabe">
-                            <option value="">Kategorie</option>
-                            <option value="Haushalt/Essen">🛒 Essen</option>
-                            <option value="Tabak">🚬 Tabak</option>
-                            <option value="Reptilien">🦎 Reptilien</option>
-                            <option value="Privatkäufe">🛍️ Privatkäufe</option>
-                            <option value="Sonstiges">📦 Sonstiges</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="knopf knopf--haupt knopf--voll">Einplanen</button>
-                </form>
+                <!-- Vorher stand hier ein dauerhaft offenes Formular mit drei
+                     Feldern - der einzige Bildschirm der App mit sichtbaren
+                     Eingabefeldern. Alles andere wird ueber ein Blatt erfasst. -->
+                <button type="button" class="knopf knopf--still knopf--voll mb-4" onclick="openModal('reservationModal')">+ Ausgabe einplanen</button>
 
                 <div id="reservationsList" class="space-y-2">
                     <p class="text-xs text-slate-400 text-center py-3">Nichts eingeplant. Trage hier ein, was diesen Monat noch ansteht — es senkt dein Tagesbudget sofort.</p>
@@ -1487,6 +1572,40 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     <!-- Sparziel. Bewusst eine Eingabe und keine Annahme: die App hatte
          zeitweise von sich aus unterstellt, dass gespart werden soll, und
          den Tagessatz entsprechend gekuerzt. -->
+    <div id="reservationModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="reservationModalTitle">
+        <div class="modal-content">
+            <h3 class="modal-header" id="reservationModalTitle">Ausgabe einplanen</h3>
+            <form id="reservationForm" onsubmit="handleAddReservation(event)" class="space-y-3">
+                <div>
+                    <label for="reservationLabel" class="block-d text-xs font-medium text-slate-400 mb-1">Wofür?</label>
+                    <input type="text" id="reservationLabel" placeholder="z. B. Tabak, Arzt …">
+                </div>
+                <div class="flex gap-2">
+                    <div class="flex-1">
+                        <label for="reservationAmount" class="block-d text-xs font-medium text-slate-400 mb-1">Betrag (€)</label>
+                        <input type="text" id="reservationAmount" inputmode="decimal" placeholder="10,00">
+                    </div>
+                    <div class="flex-1">
+                        <label for="reservationCategory" class="block-d text-xs font-medium text-slate-400 mb-1">Kategorie</label>
+                        <select id="reservationCategory">
+                            <option value="">Keine</option>
+                            <option value="Haushalt/Essen">🛒 Essen</option>
+                            <option value="Tabak">🚬 Tabak</option>
+                            <option value="Reptilien">🦎 Reptilien</option>
+                            <option value="Privatkäufe">🛍️ Privatkäufe</option>
+                            <option value="Sonstiges">📦 Sonstiges</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">Eingeplantes Geld senkt deinen Tagessatz sofort.</p>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" class="knopf knopf--still w-1/2" onclick="closeModal('reservationModal')">Abbrechen</button>
+                    <button type="submit" class="knopf knopf--haupt w-1/2">Einplanen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="sparzielModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="sparzielModalTitle">
         <div class="modal-content">
             <h3 class="modal-header" id="sparzielModalTitle">Sparziel</h3>
@@ -2062,7 +2181,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
         function undoLastDestructive() {
             const snapStr = localStorage.getItem('cashControl_undo_v1');
             if (!snapStr) {
-                showToast('Kein Undo-Snapshot vorhanden.');
+                showToast('Es gibt nichts zum Zurücknehmen.');
                 return;
             }
 
@@ -2074,7 +2193,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 
                 if (now - savedTime > maxAge) {
                     localStorage.removeItem('cashControl_undo_v1');
-                    showToast('Undo-Snapshot ist älter als 24 Stunden und wurde gelöscht.');
+                    showToast('Das Zurücknehmen geht nur bis 24 Stunden danach.');
                     return;
                 }
 
@@ -2094,7 +2213,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 showToast('Aktion rückgängig gemacht.');
             } catch (e) {
                 console.error('Undo-Fehler:', e);
-                showToast('Undo fehlgeschlagen.');
+                showToast('Zurücknehmen hat nicht geklappt.');
             }
         }
 
@@ -2538,16 +2657,40 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             return (isFinite(n) ? n : 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
         }
 
-        function showToast(message) {
+        function verbergeToast() {
             const toast = document.getElementById('toast');
-            toast.innerText = message;
+            if (!toast) return;
+            toast.classList.remove('opacity-100');
+            toast.classList.add('opacity-0');
+        }
+
+        // Zweites Argument: { text, fn } haengt einen Knopf an die Meldung.
+        // Damit gehoert das Zuruecknehmen dorthin, wo der Fehlgriff passiert
+        // ist - vorher lag es in "Mehr", wo es nach einem Verseher niemand
+        // sucht. Eine Meldung mit Knopf bleibt laenger stehen.
+        function showToast(message, aktion) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = '';
+            const text = document.createElement('span');
+            text.className = 'toast__text';
+            text.textContent = message;
+            toast.appendChild(text);
+
+            const mitKnopf = !!(aktion && aktion.text && typeof aktion.fn === 'function');
+            if (mitKnopf) {
+                const knopf = document.createElement('button');
+                knopf.type = 'button';
+                knopf.className = 'toast__aktion';
+                knopf.textContent = aktion.text;
+                knopf.addEventListener('click', () => { verbergeToast(); aktion.fn(); });
+                toast.appendChild(knopf);
+            }
+
             toast.classList.remove('opacity-0');
             toast.classList.add('opacity-100');
             clearTimeout(window._toastTimeout);
-            window._toastTimeout = setTimeout(() => {
-                toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0');
-            }, 2200);
+            window._toastTimeout = setTimeout(verbergeToast, mitKnopf ? 7000 : 2200);
         }
 
         function openModal(id) {
@@ -3686,23 +3829,28 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             const amountStr = document.getElementById('reservationAmount').value;
             const category = document.getElementById('reservationCategory').value;
 
-            addReservation(label, amountStr, category || null);
+            if (addReservation(label, amountStr, category || null) === false) return;
             event.target.reset();
+            closeModal('reservationModal');
         }
 
         // ---------- Delete ----------
         function deleteTransaction(id) {
             const tx = appState.transactions.find(t => t.id === id);
             if (!tx) return;
-            if (!confirm('Diese Buchung wirklich löschen?')) return;
 
+            // Kein Systemdialog mehr. Ein blockierendes confirm() kostete bei
+            // jeder gewollten Loeschung einen zusaetzlichen Tipp und half beim
+            // Verseher trotzdem nicht - das Zuruecknehmen lag in "Mehr", wo es
+            // niemand sucht. Jetzt steht es im Toast, direkt am Ort des Fehlgriffs.
             saveUndoSnapshot();
             appState.transactions = appState.transactions.filter(t => t.id !== id);
             recomputeTotalCash();
             saveToStorage();
             populateMonthSelect();
             renderUI();
-            showToast('Buchung gelöscht.');
+            showToast('Gelöscht: ' + formatEuro(Math.abs(Number(tx.amount) || 0)),
+                      { text: 'Rückgängig', fn: undoLastDestructive });
         }
 
         // ---------- Reservations CRUD ----------
@@ -3710,7 +3858,9 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             const parsedAmount = parseAmount(amount);
             if (isNaN(parsedAmount)) {
                 showToast('Bitte einen gültigen Betrag eingeben.');
-                return;
+                // false, damit der Aufrufer das Blatt offen und die Eingabe
+                // stehen laesst - sonst ist das Getippte nach einem Vertipper weg.
+                return false;
             }
 
             const finalLabel = label.trim() || 'Geplante Ausgabe';
@@ -3730,8 +3880,9 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             const saved = saveToStorage();
             renderUI();
             if (saved) {
-                showToast(`Geplante Ausgabe hinzugefügt: ${formatEuro(parsedAmount)}`);
+                showToast(`Eingeplant: ${formatEuro(parsedAmount)}`);
             }
+            return true;
         }
 
         function toggleReservationDone(id) {
@@ -3746,12 +3897,16 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
         function deleteReservation(id) {
             const res = getReservations().find(r => r.id === id);
             if (!res) return;
-            if (!confirm('Diese geplante Ausgabe wirklich löschen?')) return;
 
+            // Gleiches Muster wie beim Loeschen einer Buchung. Hier gab es
+            // vorher ueberhaupt keinen Schnappschuss - der Dialog war die
+            // einzige Absicherung, und ein Fehlgriff war endgueltig.
+            saveUndoSnapshot();
             appState.reservations = getReservations().filter(r => r.id !== id);
             saveToStorage();
             renderUI();
-            showToast('Geplante Ausgabe gelöscht.');
+            showToast('Gelöscht: ' + res.label,
+                      { text: 'Rückgängig', fn: undoLastDestructive });
         }
 
         // B8: Transaction Filter
@@ -3860,38 +4015,6 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             const daysUntilHorizon = getDaysUntilHorizon();
             document.getElementById('daysUntilMoneyDisplay').innerText = daysUntilHorizon;
 
-            // Runway display
-            const runwayDisplay = document.getElementById('runwayDisplay');
-            const runwayDate = getRunwayDate();
-            const avgSpend = getAverageDailySpend(10);
-
-            if (avgSpend === 0) {
-                runwayDisplay.innerText = 'Noch keine Ausgaben erfasst';
-                runwayDisplay.className = 'text-slate-400';
-            } else if (runwayDate) {
-                const dd = String(runwayDate.getDate()).padStart(2, '0');
-                const mm = String(runwayDate.getMonth() + 1).padStart(2, '0');
-                const dateStr = `${dd}.${mm}.`;
-                const horizonDate = getHorizonDate();
-                const horizonKey = toLocalDateKey(horizonDate);
-                const runwayKey = toLocalDateKey(runwayDate);
-
-                const shortfall = horizonKey > runwayKey ? (Math.floor((new Date(horizonKey) - new Date(runwayKey)) / (1000 * 60 * 60 * 24))) : 0;
-
-                if (runwayKey < horizonKey) {
-                    // Runway vor Horizont: rot
-                    runwayDisplay.innerHTML = `Reicht bei deinem Schnitt bis ~${dateStr} — das sind ${shortfall} Tage zu früh`;
-                    runwayDisplay.className = 'text-red-400';
-                } else {
-                    // Runway nach oder gleich Horizont: grau
-                    runwayDisplay.innerHTML = `Reicht bei deinem Schnitt bis ~${dateStr}`;
-                    runwayDisplay.className = 'text-slate-400';
-                }
-            } else {
-                runwayDisplay.innerText = 'Noch keine Ausgaben erfasst';
-                runwayDisplay.className = 'text-slate-400';
-            }
-
             const todaySpent = getTodaySpent();
             const dailyLimit = getDailyLimit();
 
@@ -3958,9 +4081,65 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             renderMuster();
             renderTrafficLight(todaySpent, dailyLimit, totalCash);
             renderCategoryBreakdown();
+            renderHeuteGebucht();
             renderTransactions();
             renderReservations();
             updateBackupBanner();
+        }
+
+        function renderHeuteGebucht() {
+            const liste = document.getElementById('heuteGebuchtListe');
+            const summeEl = document.getElementById('heuteGebuchtSumme');
+            if (!liste || !summeEl) return;
+
+            const heute = toLocalDateKey(new Date());
+            const posten = appState.transactions.filter(tx => txLocalDateKey(tx) === heute);
+
+            if (!posten.length) {
+                summeEl.textContent = '';
+                liste.innerHTML = '<p class="heute-liste__leer">Heute noch nichts eingetragen.</p>';
+                return;
+            }
+
+            // Die Kopfzahl zeigt nur Ausgaben: sie gehoert zur Frage
+            // "wie viel ist heute rausgegangen", nicht zur Kassenbewegung.
+            summeEl.textContent = formatEuro(posten
+                .filter(t => t.type === 'expense')
+                .reduce((summe, t) => summe + (Number(t.amount) || 0), 0));
+
+            // Gedeckelt, damit ein Tag mit vielen Buchungen die Startseite
+            // nicht wieder volllaufen laesst: bei 20 Posten war sie 1,7
+            // Bildschirme lang. Der Rest steht einen Tipp entfernt im Verlauf.
+            const MAX = 6;
+            const sichtbar = posten.slice(0, MAX);
+            const weitere = posten.length - sichtbar.length;
+
+            liste.innerHTML = sichtbar.map(tx => {
+                const istAusgabe = tx.type === 'expense';
+                const istSturz = tx.type === 'adjust';
+                const cat = CATEGORIES.find(c => c.id === tx.category);
+                const glyphe = istSturz ? '⚖️' : (istAusgabe ? (cat ? cat.icon : '📦') : '💶');
+                const name = istSturz
+                    ? 'Kassensturz'
+                    : (tx.note && tx.note.trim()
+                        ? tx.note.trim()
+                        : (istAusgabe ? (cat ? cat.label : (tx.category || 'Ausgabe')) : (tx.source || 'Einnahme')));
+                const betrag = Number(tx.amount) || 0;
+                const zeichen = istSturz ? (betrag < 0 ? '−' : '+') : (istAusgabe ? '−' : '+');
+                const klasse = istSturz
+                    ? 'heute-zeile__betrag--neutral'
+                    : (istAusgabe ? 'heute-zeile__betrag--aus' : 'heute-zeile__betrag--ein');
+                return `<div class="heute-zeile">`
+                    + `<span class="heute-zeile__glyphe" aria-hidden="true">${escapeHtml(glyphe)}</span>`
+                    + `<span class="heute-zeile__text">${escapeHtml(name)}</span>`
+                    + `<span class="heute-zeile__betrag ${klasse}">${zeichen} ${formatEuro(Math.abs(betrag))}</span>`
+                    + `</div>`;
+            }).join('');
+
+            if (weitere > 0) {
+                liste.innerHTML += `<p class="heute-liste__leer">`
+                    + `und ${weitere} weitere – im Verlauf</p>`;
+            }
         }
 
         /* ================================================================
@@ -4066,19 +4245,38 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 
             istEl.innerHTML = `${formatEuro(flug.schnitt)}<i> /Tag</i>`;
 
+            // Das Datum gehoert in DIESEN Satz. Frueher stand darunter noch
+            // "Reicht bei deinem Schnitt bis ~07.01." - dieselbe Tatsache aus
+            // derselben Rechnung (getRunwayDays entspricht flug.reichweite),
+            // nur in Kalendertagen statt in Tagen. Zwei Zeilen fuer eine Aussage.
+            const bisDatum = getRunwayDate();
+            const bisStr = bisDatum
+                ? `${String(bisDatum.getDate()).padStart(2, '0')}.${String(bisDatum.getMonth() + 1).padStart(2, '0')}.`
+                : null;
+
             if (flug.fehltage > 2) {
                 block.className = 'tempo tempo--zuschnell';
                 folge.innerHTML = `<b>${flug.fehltage} ${flug.fehltage === 1 ? 'Tag fehlt' : 'Tage fehlen'}.</b> `
-                    + `Ab jetzt ${formatEuro(dailyLimit)} pro Tag schließt die Lücke.`;
+                    + (bisStr ? `Das Geld reicht so bis ~${bisStr} ` : '')
+                    // Bei leerer oder ueberzogener Kasse ist dailyLimit 0 -
+                    // "Ab jetzt 0,00 EUR pro Tag schliesst die Luecke" waere
+                    // eine Anweisung, die niemand befolgen kann.
+                    + (dailyLimit > 0.005
+                        ? `Ab jetzt ${formatEuro(dailyLimit)} pro Tag schließt die Lücke.`
+                        : `Bis zum Zahltag ist nichts mehr zu verteilen.`);
             } else if (flug.fehltage > 0) {
                 block.className = 'tempo tempo--knapp';
+                // bisStr endet bereits auf einen Punkt ("30.12."), deshalb
+                // kommt der Schlusspunkt nur dazu, wenn kein Datum folgt.
                 folge.innerHTML = `Es wird knapp: <b>${flug.fehltage} ${flug.fehltage === 1 ? 'Tag' : 'Tage'}</b> `
-                    + `fehlen bei diesem Tempo.`;
+                    + (flug.fehltage === 1 ? `fehlt` : `fehlen`) + ` bei diesem Tempo`
+                    + (bisStr ? ` – das Geld reicht bis ~${bisStr}` : '.');
             } else {
                 block.className = 'tempo';
                 const puffer = Math.abs(flug.fehltage);
                 folge.innerHTML = puffer > 0
-                    ? `Dein Tempo trägt <b>${puffer} ${puffer === 1 ? 'Tag' : 'Tage'}</b> über den Zahltag hinaus.`
+                    ? `Dein Tempo trägt <b>${puffer} ${puffer === 1 ? 'Tag' : 'Tage'}</b> über den Zahltag hinaus`
+                        + (bisStr ? ` – bis ~${bisStr}` : '.')
                     : `Dein Tempo trägt genau bis zum Zahltag.`;
             }
         }
