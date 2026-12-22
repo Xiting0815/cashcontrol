@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashcontrol-v4';
+const CACHE_NAME = 'cashcontrol-v5';
 
 // Beide Apps des Haushalts liegen auf derselben Adresse (github.io) und teilen
 // sich damit den Cache-Speicher. Beim Aufräumen darf deshalb nur angefasst
@@ -12,7 +12,9 @@ const APP_SHELL = [
   './index.html',
   './manifest.json',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/icon-192-voll.png',
+  './icons/icon-512-voll.png'
 ];
 
 // Beim Installieren: App-Shell in den Cache legen

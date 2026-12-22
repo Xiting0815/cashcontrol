@@ -8,7 +8,7 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0b1220">
     <link rel="icon" href="icons/icon-192.png">
-    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192-voll.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,6 +24,7 @@
    1. Tokens
    ===================================================================== */
 :root {
+    color-scheme: dark;
     --bg:            #0b1220;
     --flaeche:       #161f30;
     --flaeche-tief:  #0d1524;
@@ -53,7 +54,8 @@
    ===================================================================== */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+/* 100% statt 16px: so gilt die Schriftgroesse aus den Geraeteeinstellungen. */
+html { font-size: 100%; -webkit-text-size-adjust: 100%; }
 
 body {
     background-color: var(--bg);
@@ -92,7 +94,7 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
     color: var(--text);
     padding: 0.625rem 0.75rem;
     width: 100%;
-    min-height: 2.75rem;
+    min-height: 3rem;
     appearance: none;
 }
 input:focus, select:focus, textarea:focus {
@@ -176,7 +178,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     justify-content: center;
     gap: 0.1875rem;
     color: var(--text-4);
-    font-size: 0.6875rem;
+    font-size: min(0.75rem, 3.9vw);
     font-weight: 600;
     letter-spacing: 0.02em;
     transition: color 0.15s;
@@ -186,7 +188,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 /* Der Buchen-Knopf sitzt mitten in der Leiste und ist bewusst der größte
    Treffer: Buchen ist die häufigste Handlung und lag vorher weit unten. */
 .tableiste__buchen {
-    flex: 0 0 4.5rem;
+    flex: 0 0 min(4.5rem, 20vw);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -243,7 +245,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 .karte__kopf > .karte__titel { white-space: nowrap; }
 .karte__kopf > :last-child { margin-left: auto; }
 .marke {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.12em;
@@ -254,7 +256,9 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
    5. Heldenzahl und Zwei-Spuren-Balken
    ===================================================================== */
 .held__zahl {
-    font-size: 3rem;
+    /* Waechst mit der Schriftgroesse, aber nie breiter als die Karte. */
+    font-size: min(3rem, 13vw);
+    white-space: nowrap;
     font-weight: 800;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
@@ -268,6 +272,8 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 .spur { margin-top: 0.875rem; }
 .spur__kopf {
     display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
     justify-content: space-between;
     font-size: 0.75rem;
     font-weight: 500;
@@ -334,7 +340,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     align-items: center;
     gap: 0.625rem;
     margin: 1.25rem 0 0.875rem;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.14em;
@@ -421,7 +427,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 }
 .muster__marke {
     display: block;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.14em;
@@ -467,7 +473,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     border-radius: var(--radius-s);
     font-size: 0.8125rem;
     font-weight: 600;
-    min-height: 2.75rem;
+    min-height: 3rem;
 }
 
 /* Kategorien beim Buchen. Vorher eine waagerechte Scrollleiste: von fuenf
@@ -491,7 +497,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     font-size: 0.8125rem;
     font-weight: 500;
     white-space: nowrap;
-    min-height: 2.75rem;
+    min-height: 3rem;
     transition: all 0.15s;
 }
 .chip:hover { background-color: var(--linie); }
@@ -501,7 +507,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     color: var(--gruen);
 }
 
-.filter-chips { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
 .filter-chip {
     padding: 0.4375rem 0.875rem;
     border-radius: 999px;
@@ -510,7 +516,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     color: var(--text-3);
     font-size: 0.8125rem;
     font-weight: 500;
-    min-height: 2.75rem;
+    min-height: 3rem;
 }
 .filter-chip:hover { background-color: var(--flaeche-hoch); }
 .filter-chip.active {
@@ -520,7 +526,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 }
 
 .tx-group-header {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -538,12 +544,12 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     color: var(--text-2);
     font-size: 0.8125rem;
     font-weight: 600;
-    min-height: 2.75rem;
+    min-height: 3rem;
 }
 .more-btn:hover { background-color: var(--linie); }
 
 .menu-btn {
-    width: 2.75rem; height: 2.75rem;
+    width: min(3rem, 60px); height: min(3rem, 60px);
     border-radius: 999px;
     background-color: var(--flaeche-hoch);
     border: 1px solid var(--linie);
@@ -566,7 +572,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     border-radius: var(--radius-s);
     color: var(--text-2);
     font-size: 0.9375rem;
-    min-height: 2.75rem;
+    min-height: 3rem;
 }
 /* Tipp-Andeutung. Ohne sie lasen sich alle zehn Zeilen wie Beschriftungen -
    am staerksten die ohne Unterzeile ("Kategorie-Budgets"), die dadurch wie
@@ -595,22 +601,20 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     justify-content: space-between;
     gap: 0.75rem;
     width: 100%;
-    min-height: 2.75rem;
+    min-height: 3rem;
     padding: 0 0 0.5rem;
     text-align: left;
 }
-.heute-liste__summe {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--text-3);
-    font-variant-numeric: tabular-nums;
-}
+.heute-liste__pfeil { font-size: 1.125rem; line-height: 1; color: var(--text-4); }
 .heute-liste { display: flex; flex-direction: column; }
 .heute-zeile {
     display: flex;
     align-items: center;
     gap: 0.625rem;
+    width: 100%;
+    min-height: 3rem;
     padding: 0.4375rem 0;
+    text-align: left;
 }
 .heute-zeile + .heute-zeile { border-top: 1px solid var(--linie-zart); }
 .heute-zeile__glyphe { font-size: 1.0625rem; line-height: 1; flex: none; }
@@ -635,8 +639,8 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 .heute-liste__leer { font-size: 0.8125rem; color: var(--text-4); padding: 0.125rem 0 0.375rem; }
 
 .deleteBtn, .reservationDoneBtn, .reservationDeleteBtn {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
+    min-width: 3rem;
+    min-height: 3rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -646,6 +650,19 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 }
 .deleteBtn:hover, .reservationDeleteBtn:hover { color: var(--rot); background-color: rgba(239, 68, 68, 0.1); }
 .reservationDoneBtn:hover { color: var(--gruen); background-color: rgba(52, 211, 153, 0.1); }
+
+/* Zeile im Verlauf: alles bis zum Loeschknopf oeffnet die Buchung. */
+.buchung {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 3.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0 0.5rem 0.75rem;
+    text-align: left;
+}
+.buchung__text { flex: 1 1 auto; min-width: 0; }
 
 .category-toggle { width: 100%; text-align: left; }
 .category-items { margin-top: 0.5rem; }
@@ -667,7 +684,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 .res__name { font-size: 0.8125rem; font-weight: 500; color: var(--text-2); }
 .res__betrag { font-size: 0.875rem; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .res__haken {
-    min-width: 2.75rem; min-height: 2.75rem;
+    min-width: 3rem; min-height: 3rem;
     display: inline-flex; align-items: center; justify-content: center;
     border-radius: var(--radius-s);
     background-color: var(--flaeche-hoch);
@@ -688,7 +705,8 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
    Tagessatz, dreimal die Ersparnis, dreimal die Reichweite. */
 .eckdaten {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
     margin: 0.875rem 0 0;
     padding-top: 0.875rem;
     border-top: 1px solid var(--linie-zart);
@@ -696,7 +714,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 .eckdaten > div { min-width: 0; }
 .eckdaten > div.hidden { display: none; }
 .eckdaten dt {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -719,6 +737,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
    den allgemeinen Knopf zu nehmen und den Betrag von Hand zu tippen. */
 .einkaufstag {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
@@ -731,7 +750,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     color: var(--gruen);
     font-size: 0.9375rem;
     font-weight: 600;
-    min-height: 2.75rem;
+    min-height: 3rem;
     text-align: left;
     transition: background-color 0.15s;
 }
@@ -742,14 +761,15 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     opacity: 0.7;
     order: 3;
 }
-.einkaufstag__wert { font-variant-numeric: tabular-nums; }
+.einkaufstag__wert { font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: auto; }
+.einkaufstag--erledigt { background: none; border-color: var(--linie); color: var(--text-3); font-weight: 500; }
 
 /* Anstehende Einkaufstermine mit Haken. Jede Zeile ist der Treffer. */
 .termin {
     display: flex;
     align-items: center;
     gap: 0.625rem;
-    min-height: 2.75rem;
+    min-height: 3rem;
     padding: 0.25rem 0.5rem;
     border-radius: var(--radius-s);
     cursor: pointer;
@@ -772,7 +792,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     display: flex;
     align-items: center;
     gap: 0.625rem;
-    min-height: 2.75rem;
+    min-height: 3rem;
     cursor: pointer;
     font-size: 0.9375rem;
     color: var(--text-2);
@@ -792,7 +812,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
    dazu, jedes Mal alles zu lesen; Ueberschriften lassen das Auge springen. */
 .gruppe + .gruppe { margin-top: 1.25rem; }
 .gruppe__titel {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.12em;
@@ -806,7 +826,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     cursor: pointer;
     list-style: none;
     padding: 0.375rem 0;
-    min-height: 2.75rem;
+    min-height: 3rem;
     display: flex;
     align-items: center;
     gap: 0.375rem;
@@ -846,6 +866,8 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     padding: 1.25rem;
     width: 100%;
     max-width: 28rem;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
 }
 .modal-header { font-size: 1.125rem; font-weight: 700; margin-bottom: 1rem; color: var(--text); }
 .modal-divider { height: 1px; background-color: var(--linie); margin: 0.75rem 0; }
@@ -891,13 +913,46 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     align-items: center;
     margin-bottom: 0.875rem;
 }
-.sheet__titel { font-size: 1.0625rem; font-weight: 700; }
+.sheet__titel { min-width: 0; font-size: min(1.0625rem, 7vw); font-weight: 700; }
+
+/* Notiz und Tag, darunter Loeschen und Speichern. */
+.blattzeile { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+/* Bleibt am unteren Rand stehen, wenn das Blatt auf kleinen Geraeten rollt. */
+.blattzeile:last-child {
+    position: sticky;
+    bottom: calc(-1.25rem - env(safe-area-inset-bottom));
+    margin: 0 -1.25rem calc(-1.25rem - env(safe-area-inset-bottom));
+    padding: 0.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+    background-color: var(--flaeche);
+}
+.blattzeile > input { flex: 1 1 auto; min-width: 0; }
+.tagwahl {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    min-width: 5.5rem;
+    justify-content: center;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--linie);
+    background-color: var(--flaeche-hoch);
+    color: var(--text-2);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.tagwahl:focus-within { border-color: var(--gruen); }
+.tagwahl input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.knopf--gefahr { color: var(--rot); }
 
 /* Der Betrag steht groß und wird über einen eigenen Ziffernblock gefüllt.
    Die Systemtastatur schiebt auf Android sonst das halbe Sheet aus dem Bild. */
 .betrag {
     text-align: center;
-    font-size: 2.75rem;
+    font-size: min(2.75rem, 13vw);
+    white-space: nowrap;
     font-weight: 800;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
@@ -931,6 +986,19 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 .block button:active { background-color: var(--linie); }
 .block button.block--weich { color: var(--text-3); font-size: 1.125rem; }
 
+/* Kleine Geraete: alles etwas dichter, Knoepfe bleiben bei 48 px. */
+@media (max-height: 740px) {
+    .sheet__blatt { max-height: 98vh; }
+    .sheet__griff { margin-bottom: 0.25rem; }
+    .sheet__kopf { margin-bottom: 0; }
+    .betrag { padding: 0; min-height: 0; line-height: 1.2; }
+    .betrag__hinweis { margin-bottom: 0.25rem; }
+    .chip-row { gap: 0.375rem; margin-bottom: 0.5rem; }
+    .block { gap: 0.375rem; margin: 0.5rem 0; }
+    .block button { height: 3rem; }
+    .blattzeile { margin-bottom: 0.5rem; }
+}
+
 /* ========================================================================
    9. Knöpfe
    ===================================================================== */
@@ -943,7 +1011,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     border-radius: var(--radius-s);
     font-size: 0.9375rem;
     font-weight: 600;
-    min-height: 2.75rem;
+    min-height: 3rem;
     transition: background-color 0.15s, transform 0.1s;
 }
 .knopf:active { transform: scale(0.99); }
@@ -956,7 +1024,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 .knopf--still:hover { background-color: var(--linie); }
 .knopf--rand { background: none; border: 1px solid var(--linie); color: var(--text-2); }
 .knopf--rand:hover { background-color: var(--flaeche-hoch); }
-.knopf--klein { padding: 0.5rem 0.75rem; font-size: 0.8125rem; min-height: 2.75rem; }
+.knopf--klein { padding: 0.5rem 0.75rem; font-size: 0.8125rem; min-height: 3rem; }
 
 .toast {
     position: fixed;
@@ -977,6 +1045,8 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     pointer-events: none;
     transition: opacity 0.3s;
     z-index: 70;
+    /* Ohne feste Breite halbiert left:50% den Platz und "152,00 €" brach um. */
+    width: max-content;
     max-width: calc(100vw - 2rem);
 }
 /* Nur die sichtbare Meldung nimmt Beruehrungen an - sonst faengt ein
@@ -991,8 +1061,8 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
     font-size: 0.875rem;
     font-weight: 600;
     padding: 0 0.5rem;
-    min-height: 44px;
-    min-width: 44px;
+    min-height: 3rem;
+    min-width: 3rem;
     border-radius: var(--radius-s);
     cursor: pointer;
 }
@@ -1004,6 +1074,8 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 .hidden { display: none !important; }
 
 .flex { display: flex; }
+.justify-end { justify-content: flex-end; }
+.flex-wrap { flex-wrap: wrap; }
 .block-d { display: block; }
 .inline-block { display: inline-block; }
 .flex-1 { flex: 1 1 0%; }
@@ -1065,7 +1137,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 .space-y-3 > * + * { margin-top: 0.75rem; }
 .space-y-4 > * + * { margin-top: 1rem; }
 
-.text-\[11px\] { font-size: 0.6875rem; }
+.text-\[11px\] { font-size: 0.75rem; }
 .text-xs { font-size: 0.8125rem; }
 .text-sm { font-size: 0.875rem; }
 .text-base { font-size: 1rem; }
@@ -1152,7 +1224,6 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 <span class="kopf__punkt" id="trafficLightDot"></span>
                 <span>CashControl</span>
             </div>
-            <button class="menu-btn" onclick="openSettingsSheet()" aria-label="Menü">⋯</button>
         </div>
     </header>
 
@@ -1198,9 +1269,8 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                     </div>
                 </div>
 
-                <!-- Nur am Einkaufstag. Ohne diese Zeile wirkt das
-                     sprunghaft hoehere Tagesbudget wie ein Rechenfehler. -->
-                <button type="button" id="einkaufHeute" class="einkaufstag hidden" onclick="oeffneEinkauf()"></button>
+                <!-- Ab zwei Tage vor dem Einkaufstag, bis er vorbei ist. -->
+                <button type="button" id="einkaufHeute" class="einkaufstag hidden" onclick="tippeEinkauf()"></button>
 
                 <!-- Nur sichtbar, wenn es etwas zu sagen gibt. Im Normalfall
                      stand hier ein Satz, der die grosse Zahl darueber
@@ -1233,14 +1303,13 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 
             <!-- Beantwortet ohne Tabwechsel die Frage, wegen der sonst
                  nachgerechnet wird: Habe ich heute alles eingetragen?
-                 Fuellt zugleich die Flaeche, die auf grossen Geraeten leer
-                 blieb (iPhone 14: 26 %, Pro Max: 33 %). Tippen fuehrt in den
-                 Verlauf, wo sich eine Buchung korrigieren laesst. -->
+                 Eine Zeile antippen oeffnet die Buchung zum Korrigieren, der
+                 Kopf fuehrt in den Verlauf. Ohne Summe - die steht oben. -->
             <section id="heuteGebucht" class="karte karte--still">
                 <button type="button" class="heute-liste__kopf" onclick="zeigeSchirm('Verlauf')"
                         aria-label="Heutige Buchungen – zum Verlauf">
                     <span class="marke">Heute gebucht</span>
-                    <span class="heute-liste__summe" id="heuteGebuchtSumme"></span>
+                    <span class="heute-liste__pfeil" aria-hidden="true">›</span>
                 </button>
                 <div id="heuteGebuchtListe" class="heute-liste"></div>
             </section>
@@ -1304,9 +1373,9 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             <section class="karte">
                 <div class="karte__kopf">
                     <h2 class="karte__titel">Nach Kategorien</h2>
-                    <div class="flex gap-2 items-center">
+                    <div class="flex flex-wrap gap-2 items-center justify-end">
                         <button class="knopf knopf--still knopf--klein" onclick="openMonthReport(document.getElementById('categoryMonthSelect').value)">Abschluss</button>
-                        <select id="categoryMonthSelect" onchange="renderUI()" class="text-xs" style="width:auto;min-height:2.75rem;padding:0.25rem 1.75rem 0.25rem 0.5rem;" aria-label="Monat für die Kategorieübersicht"></select>
+                        <select id="categoryMonthSelect" onchange="renderUI()" class="text-xs" style="width:auto;min-height: 3rem;padding:0.25rem 1.75rem 0.25rem 0.5rem;" aria-label="Monat für die Kategorieübersicht"></select>
                     </div>
                 </div>
                 <div id="categoryBreakdown" class="space-y-3"></div>
@@ -1430,9 +1499,25 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                     <button type="button" class="block--weich" onclick="ziffer('weg')" aria-label="Letzte Ziffer löschen">⌫</button>
                 </div>
 
-                <input type="text" id="expenseNote" placeholder="Notiz (optional)" class="mb-3">
+                <label class="schalter hidden" id="einkaufWahl">
+                    <input type="checkbox" id="istEinkauf" onchange="zeichneBetrag()">
+                    <span>Zählt als Wocheneinkauf</span>
+                </label>
 
-                <button type="submit" class="knopf knopf--haupt knopf--voll">Ausgabe buchen</button>
+                <div class="blattzeile">
+                    <input type="text" id="expenseNote" placeholder="Notiz (optional)" aria-label="Notiz">
+                    <!-- Das Datumsfeld liegt unsichtbar ueber dem Text: angezeigt
+                         wird "Heute", ein Tipp oeffnet den Kalender. -->
+                    <label class="tagwahl">
+                        <span id="tagText">Heute</span>
+                        <input type="date" id="buchungsTag" aria-label="Tag der Buchung" onchange="tagGeaendert()" onclick="try { this.showPicker(); } catch (e) {}">
+                    </label>
+                </div>
+
+                <div class="blattzeile">
+                    <button type="button" id="buchungLoeschen" class="knopf knopf--still knopf--gefahr hidden" onclick="loescheOffeneBuchung()">Löschen</button>
+                    <button type="submit" id="buchenKnopf" class="knopf knopf--haupt knopf--voll">Ausgabe buchen</button>
+                </div>
             </form>
         </div>
     </div>
@@ -1641,7 +1726,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
         <div class="modal-content" style="max-height:90vh;overflow-y:auto;">
             <div class="flex justify-between items-center mb-3">
                 <h3 class="modal-header" id="monthReportTitle" style="margin-bottom:0;">Monatsabschluss</h3>
-                <select id="reportMonthSelect" onchange="renderMonthReport()" class="text-xs" style="width:auto;min-height:2.75rem;padding:0.25rem 1.75rem 0.25rem 0.5rem;" aria-label="Monat für den Monatsabschluss"></select>
+                <select id="reportMonthSelect" onchange="renderMonthReport()" class="text-xs" style="width:auto;min-height: 3rem;padding:0.25rem 1.75rem 0.25rem 0.5rem;" aria-label="Monat für den Monatsabschluss"></select>
             </div>
             <div id="monthReportContent" class="space-y-4 mb-4"></div>
             <div class="flex gap-2 pt-2 border-t">
@@ -1676,7 +1761,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
         // Kategoriebalken waren monatelang unsichtbar, ohne Fehlermeldung.
         // Als Wert kann die Verbindung nicht mehr ins Leere zeigen.
         const CATEGORIES = [
-            { id: 'Haushalt/Essen', label: 'Essen / Haushalt', icon: '🛒', farbe: '#38bdf8' },
+            { id: 'Haushalt/Essen', label: 'Essen / Haushalt', kurz: 'Essen', icon: '🛒', farbe: '#38bdf8' },
             { id: 'Tabak', label: 'Tabak', icon: '🚬', farbe: '#a78bfa' },
             { id: 'Reptilien', label: 'Reptilien', icon: '🦎', farbe: '#2dd4bf' },
             { id: 'Privatkäufe', label: 'Privatkäufe', icon: '🛍️', farbe: '#e879f9' },
@@ -1743,6 +1828,8 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 try { zeigeLadeFehler(); } catch (e2) { /* Markup unvollstaendig */ }
             }
             setupModalKeyboard();
+            richteZurueckTasteEin();
+            richteBearbeitenEin();
             ueberwacheTageswechsel();
             beobachteAndereFenster();
             beobachteNeueFassung();
@@ -2012,6 +2099,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 const text = JSON.stringify(appState);
                 localStorage.setItem(STORAGE_KEY, text);
                 basisText = text;
+                vervollstaendigeUndo(text);
             } catch (e) {
                 console.error('Speichern fehlgeschlagen:', e);
                 showToast('Nicht gespeichert – Speicher voll. Die Buchung wurde verworfen.');
@@ -2048,6 +2136,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
         // bleiben: Sie wäre nach dem nächsten Start weg, ohne dass es jemand merkt.
         function bucheMitRuecknahme(tx, erfolgsMeldung) {
             appState.transactions.unshift(tx);
+            sortiereBuchungen();
             recomputeTotalCash();
             if (saveToStorage() === false) {
                 appState.transactions = appState.transactions.filter(t => t !== tx);
@@ -2133,6 +2222,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             }
             if (!appState.transactions) appState.transactions = [];
             if (!appState.reservations) appState.reservations = [];
+            markiereAlteEinkaeufe();
 
             appState.transactions.forEach((tx, i) => {
                 if (!tx.id) {
@@ -2173,8 +2263,27 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             };
             try {
                 localStorage.setItem('cashControl_undo_v1', JSON.stringify(snapshot));
+                undoWartet = true;
             } catch (e) {
                 console.warn('Undo-Snapshot konnte nicht gespeichert werden:', e);
+            }
+        }
+
+        // Haelt zusaetzlich fest, wie der Stand direkt NACH der Aktion aussah.
+        // Nur so laesst sich spaeter unterscheiden, was die Aktion veraendert
+        // hat und was der Nutzer danach eingetragen hat. Vorher stellte das
+        // Zuruecknehmen den alten Stand komplett wieder her und loeschte dabei
+        // jede Buchung, die seither dazugekommen war.
+        let undoWartet = false;
+        function vervollstaendigeUndo(textNachher) {
+            if (!undoWartet) return;
+            undoWartet = false;
+            try {
+                const snap = JSON.parse(localStorage.getItem('cashControl_undo_v1'));
+                snap.nachher = JSON.parse(textNachher);
+                localStorage.setItem('cashControl_undo_v1', JSON.stringify(snap));
+            } catch (e) {
+                console.warn('Undo-Snapshot unvollstaendig:', e);
             }
         }
 
@@ -2200,12 +2309,25 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 if (!snap.state || typeof snap.state !== 'object' || !Array.isArray(snap.state.transactions)) {
                     throw new Error('Snapshot unbrauchbar');
                 }
-                appState = snap.state;
+                if (snap.nachher && Array.isArray(snap.nachher.transactions)) {
+                    // Alles, was seit der Aktion passiert ist, auf den alten
+                    // Stand anwenden - derselbe Abgleich wie bei zwei Fenstern.
+                    appState = mischeStaende(snap.nachher, snap.state, appState);
+                } else {
+                    // Aelterer Schnappschuss ohne "nachher": wenigstens die
+                    // seither eingetragenen Buchungen behalten.
+                    const bekannt = new Set(snap.state.transactions.map(t => t.id));
+                    const neu = appState.transactions.filter(t =>
+                        !bekannt.has(t.id) && new Date(t.date).getTime() >= savedTime);
+                    snap.state.transactions = neu.concat(snap.state.transactions);
+                    appState = snap.state;
+                }
                 // Snapshot kann aus einer älteren Schema-Version stammen – fehlende
                 // Felder (budgets, settings, reservations) hier ergänzen, sonst
                 // scheitert das anschließende Rendern.
                 migrateState();
-                saveToStorage();
+                recomputeTotalCash();
+                if (saveToStorage() === false) return;
                 localStorage.removeItem('cashControl_undo_v1');
                 populateMonthSelect();
                 renderCategoryChips();
@@ -2700,6 +2822,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 setTimeout(() => firstInput.focus(), 100);
             }
             window._lastFocusedElement = document.activeElement;
+            gleicheVerlaufAb();
         }
 
         function closeModal(id) {
@@ -2710,6 +2833,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             if (window._lastFocusedElement) {
                 window._lastFocusedElement.focus();
             }
+            gleicheVerlaufAb();
         }
 
         // B6: Modal Keyboard Support
@@ -2827,9 +2951,11 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 
         function getTodaySpent() {
             const todayKey = toLocalDateKey(new Date());
+            // Ohne den Wocheneinkauf: der wird aus dem Zurueckgelegten bezahlt
+            // und darf den Alltag nicht belasten (siehe istAlltagsausgabe).
             // S1+S2: Number() für sichere Addition
             return appState.transactions
-                .filter(tx => tx.type === 'expense' && txLocalDateKey(tx) === todayKey)
+                .filter(tx => istAlltagsausgabe(tx) && txLocalDateKey(tx) === todayKey)
                 .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
         }
 
@@ -2958,6 +3084,43 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             return e.ausgenommen.indexOf(toLocalDateKey(datum || new Date())) === -1;
         }
 
+        // Der Wocheneinkauf ist ein eigener Topf. Eine Buchung traegt in
+        // tx.einkauf den Termin, den sie erledigt ("2026-12-19"). Damit zaehlt
+        // ein Einkauf am Freitag fuer den Samstag, statt doppelt.
+        function istAlltagsausgabe(tx) {
+            return tx.type === 'expense' && !tx.einkauf;
+        }
+
+        function einkaufBuchungen(schluessel) {
+            return appState.transactions.filter(tx => tx.type === 'expense' && tx.einkauf === schluessel);
+        }
+
+        // Zu welchem Termin gehoert ein Einkauf an diesem Tag? Zwei Tage
+        // Vorlauf: beim Samstagseinkauf also ab Donnerstag.
+        const EINKAUF_VORLAUF = 2;
+        function einkaufsterminFuer(datum) {
+            const d = datum || new Date();
+            for (let i = 0; i <= EINKAUF_VORLAUF; i++) {
+                const t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
+                if (istMeinEinkaufstag(t)) return toLocalDateKey(t);
+            }
+            return null;
+        }
+
+        // Einkaeufe aus der Zeit vor der Markierung nachtraeglich zuordnen.
+        // Der alte Knopf hat die Notiz "Wocheneinkauf" gesetzt. Laeuft einmal.
+        function markiereAlteEinkaeufe() {
+            if (appState.settings.einkaufMarken) return;
+            appState.settings.einkaufMarken = true;
+            appState.transactions.forEach(tx => {
+                if (tx.type !== 'expense' || tx.einkauf || tx.note !== 'Wocheneinkauf'
+                    || tx.category !== 'Haushalt/Essen') return;
+                const d = new Date(tx.date);
+                if (isNaN(d.getTime())) return;
+                tx.einkauf = einkaufsterminFuer(d) || toLocalDateKey(d);
+            });
+        }
+
         // Alle Einkaufstage von heute bis zum Zahltag, mit der Angabe, wer
         // zahlt. Grundlage fuer die Uebersicht und fuer die Haken.
         function kommendeEinkaufstage() {
@@ -2970,7 +3133,8 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             let schutz = 0;
             while (d.getTime() < grenze.getTime() && schutz++ < 400) {
                 if (istEinkaufstag(d)) {
-                    raus.push({ schluessel: toLocalDateKey(d), datum: new Date(d), meiner: istMeinEinkaufstag(d) });
+                    raus.push({ schluessel: toLocalDateKey(d), datum: new Date(d), meiner: istMeinEinkaufstag(d),
+                        erledigt: einkaufBuchungen(toLocalDateKey(d)).length > 0 });
                 }
                 d.setDate(d.getDate() + 1);
             }
@@ -2978,7 +3142,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
         }
 
         function offeneEinkaeufe() {
-            return kommendeEinkaufstage().filter(t => t.meiner).length;
+            return kommendeEinkaufstage().filter(t => t.meiner && !t.erledigt).length;
         }
 
         // Was bis zum Zahltag noch fuer Einkaeufe gebraucht wird. Der Betrag
@@ -3036,10 +3200,16 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             return Math.max(0, verfuegbar) / days;
         }
 
+        // Am Einkaufstag kam hier frueher der Einkaufsbetrag dazu. Der Satz
+        // sprang samstags von 33 auf 173 EUR, auch im Monat-Tab.
         function getDailyLimit() {
-            const e = getEinkauf();
-            const heuteDran = e && istMeinEinkaufstag();
-            return getAlltagssatz() + (heuteDran ? e.betrag : 0);
+            return getAlltagssatz();
+        }
+
+        // Was nach Eingeplantem und Einkaeufen fuer den Alltag uebrig ist.
+        // Gemeinsame Grundlage fuer Reichweite, Prognose und Flugbahn.
+        function getFreiFuerAlltag() {
+            return Math.max(0, appState.totalCash - getReservedRemaining() - getEinkaufRueckhalt());
         }
 
 
@@ -3082,7 +3252,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 // Schnitt nicht aufblaehen.
                 if (!isFinite(zeit) || zeit < startMs || zeit > jetztMs) continue;
                 const betrag = Number(tx.amount) || 0;
-                if (tx.type === 'expense') {
+                if (istAlltagsausgabe(tx)) {
                     ausgaben += betrag;
                 } else if (tx.type === 'income' && txLocalDateKey(tx) !== periodenStartKey) {
                     einnahmen += betrag;
@@ -3106,7 +3276,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             // Dieselbe Grundlage wie getTrajectory(): eingeplantes Geld steht für den
             // täglichen Verbrauch nicht zur Verfügung. Sonst zeigt die App zwei
             // Reichweiten, die sich widersprechen.
-            const verfuegbar = Math.max(0, appState.totalCash - getReservedRemaining());
+            const verfuegbar = getFreiFuerAlltag();
             return Math.floor(verfuegbar / avgSpend);
         }
 
@@ -3569,19 +3739,33 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
         }
 
         // B4: Category Chips
+        // Beim Bearbeiten einer Einnahme zeigen dieselben Knoepfe die Quellen.
+        let gewaehlteQuelle = '';
+
         function renderCategoryChips() {
             const container = document.getElementById('categoryChips');
-            container.innerHTML = CATEGORIES.map(cat => {
-                const isActive = cat.id === selectedCategory ? 'chip--active' : '';
-                const ariaPressed = cat.id === selectedCategory ? 'true' : 'false';
-                return `<button type="button" class="chip ${isActive}" onclick="selectCategory('${escapeAttr(cat.id)}')" title="${cat.label}" aria-pressed="${ariaPressed}">
-                    ${cat.icon} ${cat.label}
-                </button>`;
-            }).join('');
+            const tx = bearbeiteteBuchung();
+            let auswahl;
+            if (tx && tx.type === 'income') {
+                const quellen = [...document.getElementById('incomeSource').options]
+                    .map(o => ({ id: o.value, text: o.text }));
+                // Quellen aus alten Daten nicht verlieren.
+                if (gewaehlteQuelle && !quellen.some(q => q.id === gewaehlteQuelle)) {
+                    quellen.push({ id: gewaehlteQuelle, text: gewaehlteQuelle });
+                }
+                auswahl = quellen.map(q => ({ ...q, aktiv: q.id === gewaehlteQuelle }));
+            } else {
+                auswahl = CATEGORIES.map(c => ({ id: c.id, text: c.icon + ' ' + (c.kurz || c.label), aktiv: c.id === selectedCategory }));
+            }
+            container.innerHTML = auswahl.map(a =>
+                `<button type="button" class="chip ${a.aktiv ? 'chip--active' : ''}" data-wahl="${escapeAttr(a.id)}" onclick="selectCategory(this.dataset.wahl)" aria-pressed="${a.aktiv}">${escapeHtml(a.text)}</button>`
+            ).join('');
         }
 
         function selectCategory(catId) {
-            selectedCategory = catId;
+            const tx = bearbeiteteBuchung();
+            if (tx && tx.type === 'income') gewaehlteQuelle = catId;
+            else selectedCategory = catId;
             renderCategoryChips();
         }
 
@@ -3591,8 +3775,14 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
         const SCHIRME = ['Heute', 'Monat', 'Verlauf', 'Mehr'];
         let aktiverSchirm = 'Heute';
 
+        // Scrollstand je Bereich, damit ein kurzer Blick in einen anderen Tab
+        // nicht die Stelle in der Liste kostet.
+        const scrollStand = {};
+
         function zeigeSchirm(name) {
             if (!SCHIRME.includes(name)) return;
+            const wechsel = name !== aktiverSchirm;
+            if (wechsel) scrollStand[aktiverSchirm] = window.scrollY;
             aktiverSchirm = name;
             SCHIRME.forEach(n => {
                 const schirm = document.getElementById('schirm' + n);
@@ -3600,32 +3790,127 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 if (schirm) schirm.setAttribute('data-aktiv', n === name ? 'ja' : 'nein');
                 if (tab) tab.setAttribute('aria-selected', n === name ? 'true' : 'false');
             });
-            // Der Bereich "Mehr" traegt dieselben Eintraege wie das alte
-            // Menue. Erst beim Betreten fuellen, damit Stand und Anzeige
-            // nicht auseinanderlaufen.
+            // Erst beim Betreten fuellen, damit Stand und Anzeige nicht
+            // auseinanderlaufen.
             if (name === 'Mehr') renderSettingsSheet();
-            window.scrollTo({ top: 0, behavior: 'auto' });
+            // Tippen auf den schon offenen Tab fuehrt nach oben.
+            window.scrollTo({ top: wechsel ? (scrollStand[name] || 0) : 0, behavior: 'auto' });
+            gleicheVerlaufAb();
         }
 
+        /* ================================================================
+           Zurueck-Taste
+           ----------------------------------------------------------------
+           Die App lag fuer den Browser immer auf einer einzigen Seite. Ein
+           Wisch zurueck schloss deshalb die ganze App, auch mitten im
+           Buchen. Jetzt liegt pro offener Ebene ein Eintrag im
+           Browser-Verlauf: Bereich, Blatt, Dialog. "Zurueck" nimmt die
+           oberste weg, erst auf "Heute" verlaesst es die App.
+           ================================================================ */
+        let verlaufTiefe = 0;
+        let verlaufGeplant = false;
+        let verlaufUnterwegs = false;
+
+        function offeneEbenen() {
+            const blatt = document.getElementById('buchenSheet');
+            return (aktiverSchirm !== 'Heute' ? 1 : 0)
+                + (blatt && blatt.classList.contains('sheet--offen') ? 1 : 0)
+                + document.querySelectorAll('.modal.modal--open').length;
+        }
+
+        // Gesammelt statt sofort: "Dialog zu, Blatt zu" soll ein Schritt sein.
+        function gleicheVerlaufAb() {
+            if (verlaufGeplant) return;
+            verlaufGeplant = true;
+            setTimeout(() => {
+                verlaufGeplant = false;
+                if (verlaufUnterwegs) return; // popstate gleicht danach ab
+                const soll = offeneEbenen();
+                while (verlaufTiefe < soll) {
+                    verlaufTiefe++;
+                    history.pushState({ ebene: verlaufTiefe }, '');
+                }
+                if (verlaufTiefe > soll) {
+                    verlaufUnterwegs = true;
+                    history.go(soll - verlaufTiefe);
+                }
+            }, 0);
+        }
+
+        function schliesseObersteEbene() {
+            const warnung = document.getElementById('warningModal');
+            if (warnung && warnung.classList.contains('modal--open')) { cancelPendingExpense(); return; }
+            const dialoge = document.querySelectorAll('.modal.modal--open');
+            if (dialoge.length) { closeModal(dialoge[dialoge.length - 1].id); return; }
+            const blatt = document.getElementById('buchenSheet');
+            if (blatt && blatt.classList.contains('sheet--offen')) { schliesseBuchen(); return; }
+            if (aktiverSchirm !== 'Heute') zeigeSchirm('Heute');
+        }
+
+        function richteZurueckTasteEin() {
+            if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+            verlaufTiefe = (history.state && Number(history.state.ebene)) || 0;
+            window.addEventListener('popstate', (e) => {
+                const eigener = verlaufUnterwegs;
+                verlaufUnterwegs = false;
+                verlaufTiefe = (e.state && Number(e.state.ebene)) || 0;
+                // Vom Nutzer ausgeloest: so viele Ebenen schliessen wie noetig.
+                if (!eigener) {
+                    let schutz = 0;
+                    while (offeneEbenen() > verlaufTiefe && schutz++ < 10) schliesseObersteEbene();
+                }
+                gleicheVerlaufAb();
+            });
+            gleicheVerlaufAb();
+        }
 
         // --- Buchungs-Sheet ---
         let betragRoh = '';
         let betragVorbelegt = false;
 
+        // Die Buchung, die gerade bearbeitet wird. null heisst: neue Ausgabe.
+        let bearbeiteId = null;
+
+        function bearbeiteteBuchung() {
+            return bearbeiteId ? appState.transactions.find(t => t.id === bearbeiteId) || null : null;
+        }
+
         function oeffneBuchen(vorgabe) {
             const v = vorgabe || {};
+            const tx = v.tx || null;
+            bearbeiteId = tx ? tx.id : null;
+            const einnahme = !!tx && tx.type === 'income';
+
             // Vorbelegter Betrag: die erste Ziffer ersetzt ihn, statt sich
             // anzuhaengen (aus 140 wuerde sonst 1405). So bleibt die Summe
             // frei, ohne dass man erst dreimal loeschen muss.
-            betragRoh = v.betrag > 0 ? String(v.betrag.toFixed(2)).replace('.', ',').replace(',00', '') : '';
+            const betrag = tx ? Number(tx.amount) || 0 : v.betrag;
+            betragRoh = betrag > 0 ? String(betrag.toFixed(2)).replace('.', ',').replace(',00', '') : '';
             betragVorbelegt = betragRoh !== '';
-            zeichneBetrag();
-            const notiz = document.getElementById('expenseNote');
-            if (notiz) notiz.value = v.notiz || '';
-            if (v.kategorie && CATEGORIES.some(c => c.id === v.kategorie)) selectedCategory = v.kategorie;
+
+            document.getElementById('expenseNote').value = (tx ? tx.note : v.notiz) || '';
+            const kategorie = tx ? tx.category : v.kategorie;
+            if (kategorie && CATEGORIES.some(c => c.id === kategorie)) selectedCategory = kategorie;
+            gewaehlteQuelle = einnahme ? (tx.source || '') : '';
+
+            const heute = toLocalDateKey(new Date());
+            const tag = document.getElementById('buchungsTag');
+            tag.max = heute;
+            tag.value = tx ? txLocalDateKey(tx) : heute;
+            document.getElementById('istEinkauf').checked = tx ? !!tx.einkauf : !!v.einkauf;
+
+            document.getElementById('buchenTitel').textContent = tx
+                ? (einnahme ? 'Einnahme bearbeiten' : 'Ausgabe bearbeiten')
+                : (v.einkauf ? 'Wocheneinkauf' : 'Ausgabe buchen');
+            document.getElementById('buchenKnopf').textContent = tx ? 'Speichern' : 'Ausgabe buchen';
+            document.getElementById('buchungLoeschen').classList.toggle('hidden', !tx);
+
+            verbergeToast();
             renderCategoryChips();
-            const sheet = document.getElementById('buchenSheet');
-            if (sheet) sheet.classList.add('sheet--offen');
+            zeichneTag();
+            zeichneBetrag();
+            document.getElementById('buchenSheet').classList.add('sheet--offen');
+            gleicheVerlaufAb();
         }
 
         // Der Wocheneinkauf mit einem Tippen: Betrag und Kategorie stehen
@@ -3635,13 +3920,138 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             oeffneBuchen({
                 betrag: e ? e.betrag : 0,
                 kategorie: 'Haushalt/Essen',
-                notiz: 'Wocheneinkauf'
+                notiz: 'Wocheneinkauf',
+                einkauf: true
             });
         }
 
+        // Ist der Einkauf schon eingetragen, oeffnet der Knopf die Buchung
+        // zum Korrigieren statt zu einer zweiten einzuladen.
+        function tippeEinkauf() {
+            const termin = einkaufsterminFuer(new Date());
+            const erledigt = termin ? einkaufBuchungen(termin) : [];
+            if (erledigt.length) oeffneBuchen({ tx: erledigt[0] });
+            else oeffneEinkauf();
+        }
+
         function schliesseBuchen() {
-            const sheet = document.getElementById('buchenSheet');
-            if (sheet) sheet.classList.remove('sheet--offen');
+            document.getElementById('buchenSheet').classList.remove('sheet--offen');
+            bearbeiteId = null;
+            // Ein liegengebliebener Betrag galt sonst als offene Arbeit und
+            // hielt das Laden einer neuen Version auf.
+            betragRoh = '';
+            betragVorbelegt = false;
+            gleicheVerlaufAb();
+        }
+
+        // Antippen einer Zeile, in "Heute gebucht" wie im Verlauf.
+        function richteBearbeitenEin() {
+            ['heuteGebuchtListe', 'transactionList'].forEach(id => {
+                document.getElementById(id).addEventListener('click', (e) => {
+                    const zeile = e.target.closest('[data-bearbeiten]');
+                    if (!zeile) return;
+                    const tx = appState.transactions.find(t => t.id === zeile.dataset.bearbeiten);
+                    if (tx) oeffneBuchen({ tx });
+                });
+            });
+        }
+
+        function loescheOffeneBuchung() {
+            const id = bearbeiteId;
+            schliesseBuchen();
+            if (id) deleteTransaction(id);
+        }
+
+        // "2026-12-19" als oertlicher Tag. new Date(text) waere UTC.
+        function tagAusSchluessel(schluessel) {
+            const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(schluessel || '');
+            return t ? new Date(Number(t[1]), Number(t[2]) - 1, Number(t[3])) : null;
+        }
+
+        function tagesName(schluessel) {
+            const jetzt = new Date();
+            if (schluessel === toLocalDateKey(jetzt)) return 'Heute';
+            if (schluessel === toLocalDateKey(new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate() - 1))) return 'Gestern';
+            const d = tagAusSchluessel(schluessel);
+            return d ? d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) : 'Heute';
+        }
+
+        function tagGeaendert() {
+            zeichneTag();
+            zeichneBetrag();
+        }
+
+        function zeichneTag() {
+            const feld = document.getElementById('buchungsTag');
+            if (!feld.value) feld.value = toLocalDateKey(new Date());
+            document.getElementById('tagText').textContent = tagesName(feld.value);
+
+            // Den Einkaufsschalter nur zeigen, wenn an dem Tag ein Einkauf
+            // ansteht oder die Buchung schon einer ist.
+            const tx = bearbeiteteBuchung();
+            const moeglich = (!tx || tx.type === 'expense')
+                && ((tx && tx.einkauf) || einkaufsterminFuer(tagAusSchluessel(feld.value)));
+            document.getElementById('einkaufWahl').classList.toggle('hidden', !moeglich);
+            if (!moeglich) document.getElementById('istEinkauf').checked = false;
+        }
+
+        // Zeitstempel fuer den gewaehlten Tag. Beim Bearbeiten bleibt die
+        // Uhrzeit, Nachgetragenes landet mittags. Nie in der Zukunft.
+        function zeitFuerTag(schluessel, bisher) {
+            const jetzt = new Date();
+            if (bisher && toLocalDateKey(new Date(bisher)) === schluessel) return bisher;
+            if (!bisher && schluessel === toLocalDateKey(jetzt)) return jetzt.toISOString();
+            const d = tagAusSchluessel(schluessel);
+            const alt = bisher ? new Date(bisher) : null;
+            if (alt && !isNaN(alt.getTime())) d.setHours(alt.getHours(), alt.getMinutes(), alt.getSeconds());
+            else d.setHours(12, 0, 0);
+            return new Date(Math.min(d.getTime(), jetzt.getTime())).toISOString();
+        }
+
+        // Neueste zuerst, wie die App es ueberall erwartet. Unlesbare
+        // Zeitstempel ans Ende, sonst wird die Reihenfolge zufaellig.
+        function sortiereBuchungen() {
+            const zeit = tx => new Date(tx.date).getTime() || 0;
+            appState.transactions.sort((a, b) => zeit(b) - zeit(a));
+        }
+
+        // Was bliebe heute uebrig, wenn es so gebucht wuerde? Rechnet mit den
+        // echten Funktionen auf einem Probestand - eine zweite Formel hier
+        // liefe frueher oder spaeter auseinander.
+        function restNachBuchung(entwurf) {
+            const stand = appState.transactions;
+            const bargeld = appState.totalCash;
+            try {
+                appState.transactions = [entwurf].concat(stand.filter(t => t.id !== entwurf.id));
+                recomputeTotalCash();
+                return getDailyLimit() - getTodaySpent();
+            } finally {
+                appState.transactions = stand;
+                appState.totalCash = bargeld;
+            }
+        }
+
+        // Baut aus dem Blatt die Buchung, neu oder geaendert.
+        function entwurfAusBlatt(betrag) {
+            const tx = bearbeiteteBuchung();
+            const tag = document.getElementById('buchungsTag').value;
+            const entwurf = Object.assign({}, tx || { id: 'entwurf', type: 'expense' }, {
+                amount: betrag,
+                note: document.getElementById('expenseNote').value.trim(),
+                date: zeitFuerTag(tag, tx && tx.date)
+            });
+            if (entwurf.type === 'income') {
+                entwurf.source = gewaehlteQuelle;
+                return entwurf;
+            }
+            entwurf.category = selectedCategory;
+            delete entwurf.einkauf;
+            if (document.getElementById('istEinkauf').checked) {
+                const gleicherTag = tx && tx.einkauf && txLocalDateKey(tx) === tag;
+                entwurf.einkauf = gleicherTag ? tx.einkauf
+                    : (einkaufsterminFuer(tagAusSchluessel(tag)) || tag);
+            }
+            return entwurf;
         }
 
         function ziffer(taste) {
@@ -3691,13 +4101,12 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 hinweis.style.color = '';
                 return;
             }
-            const limit = getDailyLimit();
-            const rest = limit - getTodaySpent() - betrag;
+            const rest = restNachBuchung(entwurfAusBlatt(betrag));
             if (rest >= 0) {
                 hinweis.textContent = 'Danach bleiben dir heute ' + formatEuro(rest) + '.';
                 hinweis.style.color = '';
             } else {
-                hinweis.textContent = 'Das sind ' + formatEuro(Math.abs(rest)) + ' über dem Tagesbudget.';
+                hinweis.textContent = 'Damit bist du heute ' + formatEuro(Math.abs(rest)) + ' über dem Tagessatz.';
                 hinweis.style.color = 'var(--rot)';
             }
         }
@@ -3715,8 +4124,20 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 return;
             }
 
+            const tag = document.getElementById('buchungsTag').value;
+            if (tag > toLocalDateKey(new Date())) {
+                showToast('Der Tag liegt in der Zukunft.');
+                return;
+            }
+            const entwurf = entwurfAusBlatt(amount);
+            if (bearbeiteId) {
+                speichereAenderung(entwurf);
+                return;
+            }
+            const extra = { date: entwurf.date, einkauf: entwurf.einkauf };
+
             if (amount > appState.totalCash) {
-                pendingExpense = { amount, category: selectedCategory, note, overBudget: 'cash' };
+                pendingExpense = { amount, category: selectedCategory, note, extra, overBudget: 'cash' };
                 document.getElementById('warningTitle').innerText = 'Nicht genug Bargeld!';
                 document.getElementById('warningText').innerText =
                     // Vorher stand hier "Bestand geht auf 0,00 €" – eine Untergrenze, die es
@@ -3725,9 +4146,6 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 openModal('warningModal');
                 return;
             }
-
-            const todaySpent = getTodaySpent();
-            const limit = getDailyLimit();
 
             // Auslöser ist der Wochentopf, nicht der Tag – sonst warnt die App bei
             // jedem Wocheneinkauf und trainiert das Wegklicken an.
@@ -3738,9 +4156,10 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             // Das Sparziel ist bereits aus dem Tagessatz und damit aus dem
             // Wochentopf herausgerechnet. Eine Ueberschreitung geht also
             // ohnehin nicht ans Ersparte - es braucht keine Sonderregel.
-            if (wochenTopf > 0 && amount >= getWeeklyWarnMinimum()
+            // Der Wocheneinkauf hat seinen eigenen Topf und schwankt mit Absicht.
+            if (!entwurf.einkauf && wochenTopf > 0 && amount >= getWeeklyWarnMinimum()
                 && ueberWoche > 0.005) {
-                pendingExpense = { amount, category: selectedCategory, note, overBudget: 'weekly' };
+                pendingExpense = { amount, category: selectedCategory, note, extra, overBudget: 'weekly' };
                 document.getElementById('warningTitle').innerText = 'Das sprengt die Woche';
 
                 const ueber = ueberWoche;
@@ -3753,18 +4172,43 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 return;
             }
 
-            commitExpense(amount, selectedCategory, note);
+            commitExpense(amount, selectedCategory, note, extra);
         }
 
-        function commitExpense(amount, category, note) {
+        function speichereAenderung(entwurf) {
+            const i = appState.transactions.findIndex(t => t.id === entwurf.id);
+            if (i < 0) { schliesseBuchen(); return; }
+            const vorher = appState.transactions[i];
+            if (JSON.stringify(vorher) === JSON.stringify(entwurf)) { schliesseBuchen(); return; }
+
+            saveUndoSnapshot();
+            appState.transactions[i] = entwurf;
+            sortiereBuchungen();
+            recomputeTotalCash();
+            if (saveToStorage() === false) {
+                appState.transactions = appState.transactions.map(t => t.id === entwurf.id ? vorher : t);
+                sortiereBuchungen();
+                recomputeTotalCash();
+                renderUI();
+                return;
+            }
+            schliesseBuchen();
+            populateMonthSelect();
+            renderUI();
+            showToast('Geändert.', { text: 'Rückgängig', fn: undoLastDestructive });
+        }
+
+        function commitExpense(amount, category, note, extra) {
+            const x = extra || {};
             const tx = {
                 id: generateId(),
                 type: 'expense',
                 amount: amount,
                 category: category,
                 note: note,
-                date: new Date().toISOString()
+                date: x.date || new Date().toISOString()
             };
+            if (x.einkauf) tx.einkauf = x.einkauf;
             document.getElementById('expenseForm').reset();
             // Ziffernblock leeren und Sheet schliessen – sonst steht der alte
             // Betrag beim naechsten Oeffnen noch gross da.
@@ -3772,12 +4216,14 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             betragVorbelegt = false;
             zeichneBetrag();
             schliesseBuchen();
-            bucheMitRuecknahme(tx, 'Ausgabe gebucht: ' + formatEuro(amount));
+            const tag = txLocalDateKey(tx);
+            const wann = tag === toLocalDateKey(new Date()) ? '' : ' für ' + tagesName(tag).replace('Gestern', 'gestern');
+            bucheMitRuecknahme(tx, (x.einkauf ? 'Wocheneinkauf' : 'Ausgabe') + ' gebucht' + wann + ': ' + formatEuro(amount));
         }
 
         function confirmPendingExpense() {
             if (pendingExpense) {
-                commitExpense(pendingExpense.amount, pendingExpense.category, pendingExpense.note);
+                commitExpense(pendingExpense.amount, pendingExpense.category, pendingExpense.note, pendingExpense.extra);
                 pendingExpense = null;
             }
             closeModal('warningModal');
@@ -4045,18 +4491,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 }
             }
 
-            // Am Einkaufstag sagen, woher das hoehere Budget kommt.
-            const ekHeute = getEinkauf();
-            const ekZeile = document.getElementById('einkaufHeute');
-            if (ekZeile) {
-                if (ekHeute && istMeinEinkaufstag()) {
-                    ekZeile.classList.remove('hidden');
-                    ekZeile.innerHTML = `<span>Wocheneinkauf eintragen</span>`
-                        + `<span class="einkaufstag__wert">${formatEuro(ekHeute.betrag)}</span>`;
-                } else {
-                    ekZeile.classList.add('hidden');
-                }
-            }
+            renderEinkaufKnopf();
 
             // Zurückgelegt für kommende Einkäufe. Erklärt, warum der
             // Alltagssatz niedriger ist, als Bestand durch Resttage ergäbe.
@@ -4087,25 +4522,37 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             updateBackupBanner();
         }
 
+        // Drei Zustaende: noch offen (ab zwei Tage vorher), erledigt, nichts.
+        function renderEinkaufKnopf() {
+            const knopf = document.getElementById('einkaufHeute');
+            if (!knopf) return;
+            const e = getEinkauf();
+            const termin = e ? einkaufsterminFuer(new Date()) : null;
+            knopf.classList.toggle('hidden', !termin);
+            if (!termin) return;
+            const erledigt = einkaufBuchungen(termin);
+            knopf.classList.toggle('einkaufstag--erledigt', erledigt.length > 0);
+            if (erledigt.length) {
+                const summe = erledigt.reduce((x, tx) => x + (Number(tx.amount) || 0), 0);
+                knopf.innerHTML = `<span>✓ Wocheneinkauf erledigt</span>`
+                    + `<span class="einkaufstag__wert">${formatEuro(summe)}</span>`;
+            } else {
+                knopf.innerHTML = `<span>Wocheneinkauf eintragen</span>`
+                    + `<span class="einkaufstag__wert">~${formatEuro(e.betrag)}</span>`;
+            }
+        }
+
         function renderHeuteGebucht() {
             const liste = document.getElementById('heuteGebuchtListe');
-            const summeEl = document.getElementById('heuteGebuchtSumme');
-            if (!liste || !summeEl) return;
+            if (!liste) return;
 
             const heute = toLocalDateKey(new Date());
             const posten = appState.transactions.filter(tx => txLocalDateKey(tx) === heute);
 
             if (!posten.length) {
-                summeEl.textContent = '';
                 liste.innerHTML = '<p class="heute-liste__leer">Heute noch nichts eingetragen.</p>';
                 return;
             }
-
-            // Die Kopfzahl zeigt nur Ausgaben: sie gehoert zur Frage
-            // "wie viel ist heute rausgegangen", nicht zur Kassenbewegung.
-            summeEl.textContent = formatEuro(posten
-                .filter(t => t.type === 'expense')
-                .reduce((summe, t) => summe + (Number(t.amount) || 0), 0));
 
             // Gedeckelt, damit ein Tag mit vielen Buchungen die Startseite
             // nicht wieder volllaufen laesst: bei 20 Posten war sie 1,7
@@ -4129,11 +4576,12 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 const klasse = istSturz
                     ? 'heute-zeile__betrag--neutral'
                     : (istAusgabe ? 'heute-zeile__betrag--aus' : 'heute-zeile__betrag--ein');
-                return `<div class="heute-zeile">`
+                const huelle = istSturz ? 'div' : 'button';
+                return `<${huelle} class="heute-zeile"${istSturz ? '' : ` type="button" data-bearbeiten="${escapeAttr(tx.id)}"`}>`
                     + `<span class="heute-zeile__glyphe" aria-hidden="true">${escapeHtml(glyphe)}</span>`
                     + `<span class="heute-zeile__text">${escapeHtml(name)}</span>`
                     + `<span class="heute-zeile__betrag ${klasse}">${zeichen} ${formatEuro(Math.abs(betrag))}</span>`
-                    + `</div>`;
+                    + `</${huelle}>`;
             }).join('');
 
             if (weitere > 0) {
@@ -4317,23 +4765,15 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             const einkauf = getEinkaufRueckhalt();
             const restHeute = dailyLimit - getTodaySpent();
 
-            // Am Einkaufstag ist das Tagesbudget der Alltagssatz PLUS der
-            // Einkaufsbetrag. Die uebliche Rechnung "Bestand minus Tagesrest
-            // durch Resttage" ergaebe dann nicht den Alltagssatz. Deshalb
-            // bekommt dieser Tag seinen eigenen Satz.
-            const heuteEinkauf = getEinkauf();
-            if (heuteEinkauf && istMeinEinkaufstag() && bestand > 0) {
-                zeigen(`Grundlage: Heute ist Einkaufstag. `
-                    + `${formatEuro(getAlltagssatz())} Alltag + ${formatEuro(heuteEinkauf.betrag)} Einkauf `
-                    + `= ${formatEuro(dailyLimit)} für heute.`);
-                return;
-            }
-
             if (!(bestand > 0) || tage < 1) { zeigen(''); return; }
 
             if (tage === 1) {
-                zeigen(sparziel > 0.005
-                    ? `Grundlage: ${formatEuro(bestand)} Bestand − ${formatEuro(sparziel)} Sparziel = ${formatEuro(bestand - sparziel)} für heute – morgen kommt Geld.`
+                const abzug = [];
+                if (eingeplant > 0) abzug.push(`${formatEuro(eingeplant)} eingeplant`);
+                if (sparziel > 0.005) abzug.push(`${formatEuro(sparziel)} Sparziel`);
+                if (einkauf > 0) abzug.push(`${formatEuro(einkauf)} Einkäufe`);
+                zeigen(abzug.length
+                    ? `Grundlage: ${[formatEuro(bestand) + ' Bestand'].concat(abzug).join(' − ')} = ${formatEuro(Math.max(0, bestand - eingeplant - sparziel - einkauf))} für heute – morgen kommt Geld.`
                     : `Grundlage: ${formatEuro(bestand)} für heute – morgen kommt Geld.`);
                 return;
             }
@@ -4384,7 +4824,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
 
             const gebucht = appState.transactions.filter(tx => txLocalDateKey(tx) === gesternKey);
             const ausgaben = gebucht
-                .filter(tx => tx.type === 'expense')
+                .filter(istAlltagsausgabe)
                 .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
 
             // Nicht erfassen ist kein Sparen. Ohne diese Sperre lobt die App am
@@ -4410,7 +4850,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             const jetztDatum = new Date();
             const jetzt = jetztDatum.getTime();
             const posten = appState.transactions.filter(tx => {
-                if (tx.type !== 'expense') return false;
+                if (!istAlltagsausgabe(tx)) return false;
                 const t = new Date(tx.date).getTime();
                 return isFinite(t) && t >= start && t <= jetzt;
             });
@@ -4466,7 +4906,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 if (key < grenze) break;   // nicht über den Zahltag: anderer Tagessatz
                 const gebucht = appState.transactions.filter(tx => txLocalDateKey(tx) === key);
                 const aus = gebucht
-                    .filter(tx => tx.type === 'expense')
+                    .filter(istAlltagsausgabe)
                     .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
                 if (aus > dailyLimit) break;
                 serie++;
@@ -4499,7 +4939,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             if (flug.status === 'unbekannt' || !(flug.schnitt > 0)) return null;
 
             const restTage = getDaysUntilHorizon();
-            const verfuegbar = Math.max(0, appState.totalCash - getReservedRemaining());
+            const verfuegbar = getFreiFuerAlltag();
             const prognose = verfuegbar - flug.schnitt * restTage;
             if (Math.abs(prognose) < Math.max(10, 0.5 * dailyLimit)) return null;
 
@@ -4575,7 +5015,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 // Im Normalfall sagt die Marke oben rechts bereits alles, und
                 // der Satz wiederholte nur die grosse Zahl darunter. Er
                 // erscheint deshalb nur, wenn es wirklich etwas zu lesen gibt.
-                message.classList.toggle('hidden', art === 'ok');
+                message.classList.toggle('hidden', art === 'ok' || !text);
             }
 
             // A1: Leerzustand – kein roter Alarm beim ersten Start
@@ -4642,8 +5082,8 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 return;
             }
             if (ratio >= 0.75) {
-                setStatus('warn', 'Fast am Tagessatz',
-                    `Noch ${formatEuro(Math.max(0, restHeute))} für heute.`);
+                // Kein Satz dazu: er wiederholte nur die grosse Zahl.
+                setStatus('warn', 'Fast am Tagessatz', '');
                 return;
             }
             setStatus('ok', 'Im Rahmen',
@@ -4794,16 +5234,16 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                     const neben = hatNotiz ? `${timeStr} · ${label}` : timeStr;
 
                     return `
-                        <div class="flex items-center justify-between bg-slate-900/60 rounded-xl px-3 py-2.5">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="text-lg leading-none">${icon}</span>
-                                <div class="min-w-0">
-                                    <div class="text-xs font-medium text-slate-200 truncate">${kopf}</div>
-                                    <div class="text-[11px] text-slate-400 truncate">${neben}</div>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <span class="text-sm font-bold ${colorClass}">${sign} ${formatEuro(Math.abs(Number(tx.amount) || 0))}</span>
+                        <div class="flex items-center justify-between bg-slate-900/60 rounded-xl">
+                            <${isAdjust ? 'div' : 'button type="button"'} class="buchung"${isAdjust ? '' : ` data-bearbeiten="${escapeAttr(tx.id)}"`}>
+                                <span class="text-lg leading-none" aria-hidden="true">${icon}</span>
+                                <span class="buchung__text">
+                                    <span class="block-d text-xs font-medium text-slate-200 truncate">${kopf}</span>
+                                    <span class="block-d text-[11px] text-slate-400 truncate">${neben}</span>
+                                </span>
+                                <span class="text-sm font-bold shrink-0 ${colorClass}">${sign} ${formatEuro(Math.abs(Number(tx.amount) || 0))}</span>
+                            </${isAdjust ? 'div' : 'button'}>
+                            <div class="flex items-center shrink-0">
                                 <button class="deleteBtn text-slate-400 hover:text-red-400 text-xs px-1" title="Löschen" data-id="${escapeAttr(tx.id)}" aria-label="Buchung löschen"><span aria-hidden="true">✕</span></button>
                             </div>
                         </div>
@@ -4830,14 +5270,6 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
         }
 
         // B1: Settings Sheet
-        // Die Einstellungen gab es doppelt: als Modal hinter dem Menueknopf
-        // und als Tab "Mehr", der sich das HTML aus dem Modal herauskopierte.
-        // Zwei Oberflaechen fuer denselben Inhalt, eine davon per innerHTML
-        // geklont. Jetzt gibt es nur noch den Tab; der Knopf fuehrt dorthin.
-        function openSettingsSheet() {
-            zeigeSchirm('Mehr');
-        }
-
         function openPaydayModal() {
             document.getElementById('paydayInput').value = appState.settings.paydayDay || 1;
             document.getElementById('stretchInput').value = appState.settings.stretchUntil || '';
@@ -4907,7 +5339,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 const zeit = new Date(tx.date).getTime();
                 if (!isFinite(zeit) || zeit < grenze || zeit > jetzt) continue;
                 const betrag = Number(tx.amount) || 0;
-                if (tx.type === 'expense') ausgaben += betrag;
+                if (istAlltagsausgabe(tx)) ausgaben += betrag;
                 else if (tx.type === 'income') einnahmen += betrag;
             }
             return Math.max(0, ausgaben - einnahmen);
@@ -4930,7 +5362,9 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 const d = new Date(start.getFullYear(), start.getMonth(), start.getDate());
                 let schutz = 0;
                 while (d.getTime() < morgen.getTime() && schutz++ < 400) {
-                    if (istMeinEinkaufstag(d)) imFenster++;
+                    // Erledigte Termine stecken nicht in getWeekSpent(), also
+                    // auch nicht in den Topf.
+                    if (istMeinEinkaufstag(d) && !einkaufBuchungen(toLocalDateKey(d)).length) imFenster++;
                     d.setDate(d.getDate() + 1);
                 }
             }
@@ -4955,7 +5389,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
         function getTrajectory() {
             const tage = getDaysUntilHorizon();
             const schnitt = getAverageDailySpend(10);
-            const verfuegbar = Math.max(0, appState.totalCash - getReservedRemaining());
+            const verfuegbar = getFreiFuerAlltag();
             if (schnitt <= 0) {
                 return { status: 'unbekannt', fehltage: 0, reichweite: null, schnitt: 0, tage };
             }
@@ -5207,9 +5641,9 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 + termine.map(t => {
                     const datum = t.datum.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
                     return `<label class="termin${t.meiner ? '' : ' termin--fremd'}">
-                        <input type="checkbox" ${t.meiner ? 'checked' : ''} onchange="toggleEinkaufstag('${escapeAttr(t.schluessel)}')">
+                        <input type="checkbox" ${t.meiner ? 'checked' : ''} ${t.erledigt ? 'disabled' : ''} onchange="toggleEinkaufstag('${escapeAttr(t.schluessel)}')">
                         <span class="termin__datum">${escapeHtml(datum)}</span>
-                        <span class="termin__wert">${t.meiner ? formatEuro(betrag) : 'zahlt jemand anderes'}</span>
+                        <span class="termin__wert">${t.erledigt ? '✓ erledigt' : (t.meiner ? formatEuro(betrag) : 'zahlt jemand anderes')}</span>
                     </label>`;
                 }).join('');
         }
