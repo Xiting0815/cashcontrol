@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cashcontrol-v5';
+const CACHE_NAME = 'cashcontrol-v6';
 
 // Beide Apps des Haushalts liegen auf derselben Adresse (github.io) und teilen
 // sich damit den Cache-Speicher. Beim Aufräumen darf deshalb nur angefasst
@@ -55,6 +55,9 @@ self.addEventListener('message', (event) => {
 // - Navigationsanfragen: network-first (neue Versionen erreichen Nutzer)
 // - Alle anderen: cache-first (offline-Erlebnis)
 self.addEventListener('fetch', (event) => {
+  // Die Versionssuche der App muss den Server erreichen, nicht den Cache.
+  if (event.request.cache === 'no-store') return;
+
   const isNavigationRequest = event.request.mode === 'navigate';
 
   if (isNavigationRequest) {

@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>CashControl – Bargeld Rationierer</title>
 
+    <!-- Bei jeder Veroeffentlichung hochzaehlen: daran erkennt eine offene
+         App, dass es eine neuere Fassung gibt. -->
+    <meta name="app-version" content="2026-12-22.2">
+
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0b1220">
     <link rel="icon" href="icons/icon-192.png">
@@ -1834,6 +1838,7 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             beobachteAndereFenster();
             beobachteNeueFassung();
             registerServiceWorker();
+            meldeNeueFassung();
         });
 
         // Das Manifest bietet einen Homescreen-Shortcut auf "./?action=expense" an.
@@ -1940,8 +1945,53 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
             });
             // Zweiter Anlauf, sobald die App wieder in den Vordergrund kommt.
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) vielleichtNeuLaden();
+                if (document.hidden) return;
+                vielleichtNeuLaden();
+                sucheNeueFassung();
             });
+            sucheNeueFassung();
+        }
+
+        const VERSION = document.querySelector('meta[name="app-version"]').content;
+        let letzteSuche = 0;
+
+        // Aus dem Hintergrund zurueckgeholt laedt die App nicht neu und bekam
+        // deshalb nie etwas von einer neuen Fassung mit. Vergleicht die
+        // eigene Version mit der auf dem Server.
+        async function sucheNeueFassung(vonHand) {
+            if (!vonHand && Date.now() - letzteSuche < 5 * 60000) return;
+            letzteSuche = Date.now();
+            let neu = null;
+            try {
+                const antwort = await fetch('./index.html', { cache: 'no-store' });
+                const treffer = antwort.ok && /name="app-version" content="([^"]+)"/.exec(await antwort.text());
+                neu = treffer ? treffer[1] : null;
+            } catch (e) { /* offline */ }
+            if (!neu) {
+                if (vonHand) showToast('Keine Verbindung – bitte später nochmal.');
+                return;
+            }
+            if (neu === VERSION) {
+                if (vonHand) showToast('Du hast die neueste Version.');
+                return;
+            }
+            // Liefert der Server trotz Neuladen noch die alte Seite aus,
+            // nicht im Kreis laden.
+            try {
+                if (!vonHand && sessionStorage.getItem('cashControl_versucht') === neu) return;
+                sessionStorage.setItem('cashControl_versucht', neu);
+            } catch (e) { return; }
+            promptUserForUpdate();
+        }
+
+        // Einmal nach jedem Update Bescheid sagen.
+        function meldeNeueFassung() {
+            try {
+                const vorher = localStorage.getItem('cashControl_version');
+                if (vorher === VERSION) return;
+                localStorage.setItem('cashControl_version', VERSION);
+                if (vorher || appState.transactions.length) showToast('App aktualisiert ✓', { text: 'OK', fn: () => {} });
+            } catch (e) { /* ohne Speicher keine Meldung */ }
         }
 
         function triggerInstallPrompt() {
@@ -5582,9 +5632,11 @@ main { max-width: 28rem; margin: 0 auto; padding: 1rem; }
                 + `<input type="file" id="importFileMerge" accept="application/json" onchange="importBackup(event, 'merge')" style="display:none;">`
             ]);
 
-            // Eigene Gruppe: das hat mit Daten nichts zu tun. Sie verschwindet
-            // ganz, sobald die App eigenstaendig laeuft.
-            html += gruppe('App', [appEintrag]);
+            // Eigene Gruppe: das hat mit Daten nichts zu tun.
+            html += gruppe('App', [
+                appEintrag,
+                eintrag('Nach Update suchen', 'sucheNeueFassung(true);', 'Version ' + escapeHtml(VERSION))
+            ]);
 
             const gefaehrlich = [
                 hasUndoSnapshot() ? eintrag('Letzte Aktion rückgängig', 'undoLastDestructive();') : null,
